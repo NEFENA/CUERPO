@@ -187,7 +187,27 @@
       .practice-mode .region-btn{font-size:11px;padding:7px 8px}
     }
 
-  </style>
+  
+    .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .gallery-mode .region-row,.gallery-mode .view-tools,.gallery-mode .part-list,.gallery-mode .info .actions,.gallery-mode .info .progress{display:none!important}
+    .model-row{position:relative;display:flex;min-width:0;align-items:center}
+    .model-row canvas{min-width:0;flex:1 1 0;width:0}
+    .mini-map{flex:0 0 23%;max-width:128px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 5px;border-left:1px solid #dce9ef;background:#f9fcfe;text-align:center;color:#476475;font-size:11px;font-weight:800}
+    .mini-map svg{display:block;width:100%;max-height:260px;overflow:visible}
+    .map-orientation{font-size:10px;font-weight:600;color:#647e8c}
+    .gallery-mode .viewer-wrap{min-height:0;background:#fff}
+    .gallery-mode canvas{height:clamp(270px,48dvh,540px);min-height:0}
+    .gallery-mode .legend-badge{padding:9px;font-size:13px;background:#f0faf9;color:#21776b}
+    .gallery-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+    .gallery-nav button{width:56px;height:50px;flex:none;background:#147c90;border-radius:16px;color:white;font-size:38px;line-height:1;box-shadow:0 3px 0 #0c6274;font-weight:700}
+    .gallery-nav button:active{transform:translateY(2px)}.gallery-nav button:disabled{opacity:.32;box-shadow:none}
+    .gallery-middle{text-align:center;min-width:0;color:#30566c;font-weight:850;font-size:16px}
+    .gallery-middle small{display:block;font-weight:600;font-size:10px;color:#607c90;margin-top:4px}
+    #galleryDots{display:flex;gap:4px;justify-content:center;margin-top:5px;flex-wrap:wrap}#galleryDots i{width:6px;height:6px;background:#c6dce3;border-radius:50%}#galleryDots i.on{background:#128e8a;width:12px;border-radius:5px}
+    .gallery-mode .info.card{padding:13px 15px;min-height:95px}.gallery-mode .info h2{font-size:clamp(22px,6vw,32px);margin:5px 0}.gallery-mode .info p{font-size:14px}
+    .gallery-mode .eyebrow{font-size:10px}.gallery-mode .stage-title{font-size:12px}
+    @media(max-width:700px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tab{font-size:11px}.gallery-mode canvas{height:clamp(245px,44dvh,460px)}.mini-map{flex-basis:24%;padding:5px 3px;font-size:10px}.mini-map svg{max-height:215px}.gallery-mode .info.card{padding:10px 13px}.gallery-nav button{width:50px;height:45px}.gallery-mode .info p{font-size:13px}.gallery-mode .legend-badge{font-size:12px}.topbar .titles h1{font-size:16px;line-height:1.1;overflow-wrap:anywhere}}
+</style>
 </head>
 <body>
 <main>
@@ -195,7 +215,7 @@
     <div class="brand" aria-hidden="true">🫀</div>
     <div class="titles">
       <h1>Exploradores del cuerpo</h1>
-      <p>Partes del cuerpo, órganos, dedos y huesos en una app para niños</p>
+      <p>Descubre los órganos, las manos y los huesos</p>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="settingsBtn" aria-label="Ajustes de voz" title="Ajustes de voz">⚙️</button>
@@ -218,8 +238,7 @@
   </section>
 
   <nav class="tabs" aria-label="Secciones del juego">
-    <button class="tab" data-mode="body" aria-selected="true"><span>🧍</span>Mi cuerpo</button>
-    <button class="tab" data-mode="organs" aria-selected="false"><span>🫁</span>Mis órganos</button>
+    <button class="tab" data-mode="organs" aria-selected="true"><span>🫁</span>Mis órganos</button>
     <button class="tab" data-mode="hands" aria-selected="false"><span>✋</span>Mis manos</button>
     <button class="tab" data-mode="bones" aria-selected="false"><span>🦴</span>Mis huesos</button>
     <button class="tab" data-mode="practice" aria-selected="false"><span>⭐</span>Practicar</button>
@@ -234,13 +253,14 @@
       <div class="region-row" id="regionRow" aria-label="Regiones"></div>
       <div class="viewer-wrap" id="viewerWrap">
         <div class="legend-badge" id="legendBadge">Toca una parte del modelo para escuchar su nombre y su función.</div>
-        <canvas id="scene" width="900" height="900" aria-label="Lámina táctil del cuerpo humano"></canvas>
+        <div class="model-row"><canvas id="scene" width="900" height="900" aria-label="Lámina táctil del cuerpo humano" tabindex="0"></canvas><aside id="miniMap" class="mini-map hidden" aria-label="Ubicación en el cuerpo"><span>¿Dónde está?</span><svg id="mapSvg" viewBox="0 0 120 254" role="img" aria-label="Ubicación anatómica aproximada"><g fill="#e2eaf0" stroke="#a5b6c3" stroke-width="1.3" stroke-linejoin="round"><path d="M48 45 L48 53 Q33 54 26 63 L17 103 10 137 Q8 145 14 147 L22 145 34 109 39 87 40 130 35 160 38 202 37 235 29 242 Q26 247 36 248 L52 248 Q55 247 54 240 L54 210 58 174 60 154 62 174 66 210 66 240 Q65 247 68 248 L84 248 Q94 247 91 242 L83 235 82 202 85 160 80 130 81 87 86 109 98 145 106 147 Q112 145 110 137 L103 103 94 63 Q87 54 72 53 L72 45Z"/><ellipse cx="60" cy="26" rx="19" ry="23"/><path d="M41 25 Q35 21 37 31 Q38 36 42 36 M79 25 Q85 21 83 31 Q82 36 78 36"/></g><g id="mapMarks" fill="#e26150" fill-opacity=".76" stroke="#b34538" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></g></svg><span class="map-orientation" id="mapOrientation">Vista frontal</span></aside></div>
         <div class="view-tools">
           <button class="tool-btn" id="zoomInBtn" aria-label="Acercar">＋</button>
           <button class="tool-btn" id="zoomOutBtn" aria-label="Alejar">－</button>
           <button class="tool-btn" id="resetViewBtn" aria-label="Reiniciar vista">↺</button>
         </div>
       </div>
+      <div id="galleryNav" class="gallery-nav hidden"><button id="prevCard" type="button" aria-label="Anterior">‹</button><div class="gallery-middle"><div id="galleryCounter">1 / 10</div><div id="galleryDots" aria-hidden="true"></div><small>Desliza para cambiar</small></div><button id="nextCard" type="button" aria-label="Siguiente">›</button></div>
       <div class="install-note hidden" id="installNote">
         Para Android en modo app instalada: usa este HTML junto con <strong>manifest.webmanifest</strong> y <strong>sw.js</strong>. El icono apunta a <strong>icono.jpg</strong> de tu repositorio.
       </div>
@@ -260,7 +280,6 @@
         <div style="font-size:13px;font-weight:900;color:#446278;margin-bottom:8px">Tema de práctica</div>
         <div class="topic-row" id="topicRow">
           <button class="chip on" data-topic="all">Todo</button>
-          <button class="chip" data-topic="body">Mi cuerpo</button>
           <button class="chip" data-topic="organs">Órganos</button>
           <button class="chip" data-topic="hands">Manos</button>
           <button class="chip" data-topic="bones">Huesos</button>
@@ -294,7 +313,7 @@
   const DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
 
   const state = {
-    mode: 'body',
+    mode: 'organs',
     region: 'all',
     selectedId: null,
     highlightType: 'selected',
@@ -309,7 +328,7 @@
     currentUtterance: null,
     renderShapes: [],
     practiceTopic: 'all',
-    currentQuestionCategory: 'body',
+    currentQuestionCategory: 'organs',
     practiceDeck: [],
     practiceIndex: 0,
     practiceScore: 0,
@@ -515,7 +534,10 @@
   const PLATE_BOUNDS={body:{all:[0,0,320,650],head:[89,0,142,178],torso:[52,132,216,230],hands:[0,230,320,130],legs:[65,310,190,340]},organs:{all:[45,0,230,420],head:[91,0,138,125],chest:[65,110,190,145],digest:[64,226,192,168],urinary:[78,225,164,180]},hands:{all:[0,0,320,420],fingers:[5,0,310,280],thumb:[0,140,155,210],palm:[55,170,205,250]},bones:{all:[0,0,320,650],head:[89,0,142,170],torso:[58,130,204,222],arms:[0,145,320,215],legs:[66,315,188,335]}};
   let plateTransform=null;
   const P=(d)=>new Path2D(d);
+  let galleryFilter=null, drawOwner=null;
   function shape(id,d,color,stroke='#77584a',depth=0,detail=false){
+    if(!detail) drawOwner=id;
+    if(galleryFilter && (detail ? drawOwner!==galleryFilter : id!==galleryFilter))return;
     const path=P(d), t=plateTransform;
     const side=Math.sin(state.yaw);
     const offset= side*depth*t.s;
@@ -537,9 +559,9 @@
         }
       }
     }
-    if(color){const grad=ctx.createLinearGradient(side>0?20:300,20,side>0?300:20,300);grad.addColorStop(0,tint(color,.24));grad.addColorStop(.42,color);grad.addColorStop(1,tint(color,-.18));ctx.fillStyle=grad;ctx.fill(path);}
-    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=detail?1.35:1.45;ctx.stroke(path);}
-    if(id===state.selectedId&&id){ctx.strokeStyle=state.highlightType==='wrong'?'#f39c36':'#00a998';ctx.lineWidth=3.5;ctx.stroke(path);}
+    if(color){let grad;if(galleryFilter && t.bounds){const [bx,by,bw,bh]=t.bounds;grad=ctx.createRadialGradient(bx+bw*.33,by+bh*.23,Math.max(1,Math.min(bw,bh)*.07),bx+bw*.54,by+bh*.50,Math.max(bw,bh)*.68);grad.addColorStop(0,tint(color,.37));grad.addColorStop(.48,color);grad.addColorStop(1,tint(color,-.27));}else{grad=ctx.createLinearGradient(side>0?20:300,20,side>0?300:20,300);grad.addColorStop(0,tint(color,.24));grad.addColorStop(.42,color);grad.addColorStop(1,tint(color,-.18));}ctx.fillStyle=grad;ctx.fill(path);}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=galleryFilter?Math.min(detail?1.05:1.4,(detail?1.1:1.4)/t.s):detail?1.35:1.45;ctx.stroke(path);}
+    if(id===state.selectedId&&id){ctx.strokeStyle=state.highlightType==='wrong'?'#f39c36':'#00a998';ctx.lineWidth=galleryFilter?2.5/t.s:3.5;ctx.stroke(path);}
     ctx.restore();if(id)state.renderShapes.push({id,path,offset,strokeOnly:!color,hitWidth:12});
   }
   function line(d,color='#a16f61',depth=0){shape(null,d,null,color,depth,true)}
@@ -600,8 +622,8 @@
     line('M175 173 Q181 192 173 215 M155 177 Q162 189 155 200 M183 196 L194 187','#e68d83',10);
     // Kidneys lie behind the digestive organs; separate urinary view keeps them visible.
     shape('kidneys','M113 262 Q93 245 85 265 Q76 289 90 311 Q102 324 112 309 Q119 299 108 291 Q101 283 114 276Z M207 262 Q227 245 235 265 Q244 289 230 311 Q218 324 208 309 Q201 299 212 291 Q219 283 206 276Z','#a65c55','#794340',-1);
-    line('M105 289 Q120 307 139 355 M215 289 Q200 307 181 355','#c59e6a',0);
-    if(state.region!=='urinary'){
+    if(!galleryFilter)line('M105 289 Q120 307 139 355 M215 289 Q200 307 181 355','#c59e6a',0);
+    if(galleryFilter || state.region!=='urinary'){
       shape('liver','M90 243 Q113 228 153 231 Q183 232 188 248 Q165 272 138 282 Q107 288 87 275 Q79 262 90 243Z','#8e493e','#713b34',6);
       line('M147 234 Q148 252 138 278','#b8745f',7);
       shape('stomach','M188 232 Q188 219 198 222 L199 248 Q219 252 222 271 Q226 292 207 306 Q188 320 171 302 Q162 287 176 279 Q196 270 188 232Z','#dcad8c','#a87761',8);
@@ -644,11 +666,43 @@
     shape('pelvis','M121 320 Q135 312 145 329 Q151 342 140 347 Q127 348 121 320Z M199 320 Q185 312 175 329 Q169 342 180 347 Q193 348 199 320Z','#b8a891','#a58f74',2);
     // Long bones, rounded ends and tapered shafts.
     function long(id,x1,y1,x2,y2,w){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;const pt=(t,k)=>`${(x1+dx*t+nx*k).toFixed(1)} ${(y1+dy*t+ny*k).toFixed(1)}`;b(id,`M${pt(0,w)} Q${pt(-.05,0)} ${pt(0,-w)} Q${pt(.14,-w*1.1)} ${pt(.23,-w*.48)} L${pt(.78,-w*.43)} Q${pt(.88,-w*1.1)} ${pt(1,-w)} Q${pt(1.06,0)} ${pt(1,w)} Q${pt(.89,w*1.1)} ${pt(.78,w*.43)} L${pt(.23,w*.48)} Q${pt(.13,w*1.1)} ${pt(0,w)}Z`);}
-    for(const side of [-1,1]){const x=(v)=>160+side*v;long('humerus',x(75),165,x(94),254,10);long('radiusUlna',x(88),260,x(112),319,5.3);long('radiusUlna',x(100),260,x(122),319,5.3);long('femur',x(32),348,x(39),471,13);long('tibiaFibula',x(34),485,x(37),599,9);long('tibiaFibula',x(47),484,x(47),598,5);b('patella',`M${x(39)} 465 q${side*12} 0 ${side*11} 13 q${-side*2} 13 ${-side*11} 13 q${-side*12} -2 ${-side*11} -13 q0 -12 ${side*11} -13Z`);
+    for(const side of (galleryFilter?[-1]:[-1,1])){const x=(v)=>160+side*v;long('humerus',x(75),165,x(94),254,10);long('radiusUlna',x(88),260,x(112),319,5.3);long('radiusUlna',x(100),260,x(122),319,5.3);long('femur',x(32),348,x(39),471,13);long('tibiaFibula',x(34),485,x(37),599,9);long('tibiaFibula',x(47),484,x(47),598,5);b('patella',`M${x(39)} 465 q${side*12} 0 ${side*11} 13 q${-side*2} 13 ${-side*11} 13 q${-side*12} -2 ${-side*11} -13 q0 -12 ${side*11} -13Z`);
       for(let i=0;i<5;i++){let k=104+i*5;long('handBones',x(k),321,x(k+3),341,2.7);long('handBones',x(k+3),343,x(k+5),359+(i===2?6:0),2.3);}
       for(let i=0;i<5;i++){let k=25+i*8;long('footBones',x(39),603,x(k),628,4);long('footBones',x(k),629,x(k+side*2),640-i,3);}
     }
   }
+  const GALLERY_BOUNDS={organs:{brain:[110,8,100,90],trachea:[123,100,74,90],lungs:[82,132,156,120],heart:[120,129,105,114],liver:[76,225,116,66],stomach:[155,214,77,112],kidneys:[74,242,172,88],smallIntestine:[96,294,120,89],largeIntestine:[84,280,155,116],bladder:[130,350,60,62]},bones:{skull:[106,4,108,112],jaw:[124,94,72,57],clavicle:[75,135,170,38],ribs:[78,145,164,154],spine:[135,108,50,247],pelvis:[89,274,142,94],humerus:[52,151,48,118],radiusUlna:[29,250,61,82],femur:[90,307,66,188],patella:[104,458,32,36],tibiaFibula:[103,475,40,139],handBones:[21,313,42,62],footBones:[89,594,53,53]}};
+  const MAP_MARKS={brain:'<ellipse cx="60" cy="20" rx="13" ry="10"/>',trachea:'<path d="M60 44 L60 73 M60 67 L50 79 M60 67 L70 79" fill="none" stroke-width="4"/>',lungs:'<path d="M55 65 Q42 63 42 86 Q43 99 55 94Z M65 65 Q78 63 78 86 Q77 99 65 94Z"/>',heart:'<path d="M63 78 Q55 70 53 80 Q51 87 65 96 Q78 82 70 77 Q67 75 63 78Z"/>',liver:'<path d="M43 95 Q56 89 65 97 Q60 108 43 107Z"/>',stomach:'<path d="M68 95 Q68 106 75 107 Q80 118 65 122 Q57 117 63 110 Q70 107 68 95Z"/>',kidneys:'<ellipse cx="47" cy="112" rx="6" ry="9"/><ellipse cx="73" cy="112" rx="6" ry="9"/>',smallIntestine:'<rect x="48" y="119" width="24" height="19" rx="8"/>',largeIntestine:'<path d="M47 139 L44 119 Q60 114 76 119 L73 137 L66 143" fill="none" stroke-width="5"/>',bladder:'<ellipse cx="60" cy="145" rx="8" ry="6"/>',skull:'<ellipse cx="60" cy="23" rx="16" ry="19"/>',jaw:'<path d="M45 34 Q60 54 75 34 L72 45 Q60 53 48 45Z"/>',clavicle:'<path d="M60 60 Q48 54 37 63 M60 60 Q72 54 83 63" fill="none" stroke-width="4"/>',ribs:'<path d="M46 65 Q60 59 74 65 L78 91 Q60 106 42 91Z"/>',spine:'<path d="M60 46 L60 141" fill="none" stroke-width="5"/>',pelvis:'<path d="M43 129 Q53 122 60 132 Q67 122 77 129 L74 150 60 144 46 150Z"/>',humerus:'<path d="M33 66 L25 104 M87 66 L95 104" fill="none" stroke-width="5"/>',radiusUlna:'<path d="M25 108 L15 139 M95 108 L105 139" fill="none" stroke-width="5"/>',femur:'<path d="M46 155 L46 196 M74 155 L74 196" fill="none" stroke-width="6"/>',patella:'<ellipse cx="46" cy="199" rx="5" ry="5"/><ellipse cx="74" cy="199" rx="5" ry="5"/>',tibiaFibula:'<path d="M46 207 L45 236 M74 207 L75 236" fill="none" stroke-width="5"/>',handBones:'<ellipse cx="14" cy="143" rx="6" ry="9"/><ellipse cx="106" cy="143" rx="6" ry="9"/>',footBones:'<ellipse cx="42" cy="242" rx="12" ry="5"/><ellipse cx="78" cy="242" rx="12" ry="5"/>'};
+  const galleryIndex={organs:0,bones:0};
+  function isGallery(){return state.mode==='organs'||state.mode==='bones'}
+  function galleryKeys(){return Object.keys(SECTIONS[state.mode].items)}
+  function galleryId(){return galleryKeys()[galleryIndex[state.mode]]}
+  function stopSpeech(){if(state.currentUtterance){state.currentUtterance.onend=null;state.currentUtterance.onerror=null;state.currentUtterance=null;}if('speechSynthesis' in window)speechSynthesis.cancel();state.lastSpeech='';}
+  function updateGallery(){if(!isGallery())return;const keys=galleryKeys(),i=galleryIndex[state.mode],id=keys[i];$('galleryCounter').textContent=`${i+1} / ${keys.length}`;$('galleryDots').innerHTML=keys.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');$('prevCard').disabled=i===0;$('nextCard').disabled=i===keys.length-1;$('mapMarks').innerHTML=MAP_MARKS[id]||'';$('mapOrientation').textContent=['kidneys','spine'].includes(id)?'Detrás del cuerpo':'Vista frontal';$('mapSvg').setAttribute('aria-label','Ubicación aproximada de '+SECTIONS[state.mode].items[id].name);$('legendBadge').textContent='Toca la imagen para escuchar';$('eyebrow').textContent=state.mode==='organs'?'Descubre los órganos':'Descubre los huesos';$('partName').textContent='¿Qué es?';$('partDesc').textContent='Toca la ilustración para descubrirlo.';canvas.setAttribute('aria-label','Toca la ilustración para escuchar su nombre y función');state.selectedId=null;state.highlightType='selected';state.region='all';state.yaw=0;state.pitch=0;state.zoom=1;render();}
+  function changeGallery(delta){if(!isGallery())return;const next=clamp(galleryIndex[state.mode]+delta,0,galleryKeys().length-1);if(next===galleryIndex[state.mode])return;stopSpeech();galleryIndex[state.mode]=next;updateGallery();}
+  function detailedGallery(id){
+    if(id==='heart'){
+      shape(id,'M151 171 L149 149 Q149 133 166 133 Q183 133 186 148 L184 165 L176 167 L177 149 Q176 143 168 143 Q160 143 160 153 L161 172Z','#bb5353','#8b343c');
+      shape(id,'M151 180 Q136 173 133 163 L124 155 Q121 148 128 145 Q134 145 145 152 L158 161 164 178Z','#718aa4','#4b637d');
+      shape(id,'M181 178 Q182 165 197 157 L213 151 Q222 151 222 159 L218 164 200 169 196 185Z','#7393af','#516e8c');
+      shape(id,'M150 170 Q137 164 132 181 Q127 198 141 211 Q154 222 166 220 L178 235 Q183 242 187 234 Q209 210 211 190 Q212 173 201 165 Q186 157 174 172 Q161 163 150 170Z','#bc4551','#87313e');
+      shape(id,'M174 173 Q163 179 163 194 Q162 211 178 235 Q183 241 187 233 Q210 207 211 189 Q209 172 198 167 Q185 162 174 173Z','#d06165','#a5424c');
+      line('M174 171 Q169 187 176 203 Q181 216 183 232 M175 186 Q193 184 202 174 M176 201 Q193 201 202 193 M166 184 Q149 181 142 173 M163 193 Q147 192 137 185 M181 217 Q195 214 201 207','#87313e');
+      line('M173 177 Q170 191 178 207 Q182 218 184 229 M175 188 Q186 189 197 180 M175 202 Q184 205 195 198','#f0a28b');
+      return true;
+    }
+    if(id==='brain'){
+      shape(id,'M160 19 Q148 9 137 19 Q124 17 122 31 Q111 38 119 51 Q112 66 125 72 Q126 88 143 86 Q154 96 160 87 Q166 96 177 86 Q194 88 195 72 Q208 66 201 51 Q209 38 198 31 Q196 17 183 19 Q172 9 160 19Z','#d78da0','#9e6174');
+      for(const side of [-1,1]){const x=n=>160+side*n;line(`M${x(4)} 25 Q${x(15)} 17 ${x(18)} 29 Q${x(21)} 37 ${x(10)} 42 T${x(16)} 56 Q${x(24)} 63 ${x(14)} 77 M${x(26)} 23 Q${x(36)} 28 ${x(29)} 36 Q${x(20)} 44 ${x(31)} 50 Q${x(42)} 58 ${x(32)} 65 Q${x(23)} 70 ${x(27)} 80 M${x(36)} 37 Q${x(41)} 44 ${x(35)} 49 M${x(6)} 47 Q${x(15)} 51 ${x(9)} 61 Q${x(4)} 69 ${x(8)} 82 M${x(17)} 31 Q${x(25)} 30 ${x(27)} 25 M${x(29)} 65 Q${x(18)} 68 ${x(19)} 75`,'#a86176');line(`M${x(12)} 20 Q${x(24)} 15 ${x(29)} 22 M${x(33)} 56 Q${x(41)} 62 ${x(34)} 71 M${x(8)} 80 Q${x(16)} 87 ${x(23)} 81`,'#edb1bd');}
+      line('M160 21 Q157 42 160 55 Q163 75 160 87','#99576d');return true;
+    }
+    if(id==='femur'){
+      shape(id,'M145 336 Q153 328 151 320 Q149 311 139 312 Q129 312 126 321 Q123 328 130 335 L137 340 L126 352 Q120 359 117 353 Q114 343 108 345 Q100 346 101 357 Q102 367 109 377 Q113 389 112 409 L108 448 Q106 460 99 468 Q94 477 100 484 Q108 491 119 486 Q128 492 137 485 Q145 479 140 468 Q133 457 130 444 L126 400 Q123 380 128 368 Q131 359 145 349 Q153 344 145 336Z','#f0e3c8','#a18b6d');
+      line('M140 339 Q129 345 119 363 Q117 377 118 399 L116 443 Q114 455 108 467 M128 467 Q134 472 130 482 M108 473 Q111 469 117 471','#b29b7e');line('M136 318 Q144 314 149 322 M110 351 Q106 358 110 365 M122 386 L122 438','#fffae9');return true;
+    }
+    return false;
+  }
+  function renderGallery(){const id=galleryId(),r=GALLERY_BOUNDS[state.mode][id],w=canvas.clientWidth,h=canvas.clientHeight;const scale=Math.max(.01,Math.min((w-24)/r[2],(h-28)/r[3]))*state.zoom;plateTransform={s:scale,fx:1,x:w/2-(r[0]+r[2]/2)*scale,y:h/2-(r[1]+r[3]/2)*scale,bounds:r};state.renderShapes=[];galleryFilter=id;drawOwner=null;try{if(!detailedGallery(id)){if(state.mode==='organs')organPlate();else bonePlate();}}finally{galleryFilter=null;drawOwner=null;}}
   function renderModel(mode){
     state.renderShapes=[];
     const r=PLATE_BOUNDS[mode][state.region]||PLATE_BOUNDS[mode].all;
@@ -665,7 +719,7 @@
     setupInternalCanvasMetrics();
     drawGround();
     const modeToRender = state.mode === 'practice' ? currentPracticeCategoryForView() : state.mode;
-    renderModel(modeToRender);
+    if(isGallery())renderGallery();else renderModel(modeToRender);
   }
 
   function setupInternalCanvasMetrics(){
@@ -682,10 +736,10 @@
     if(state.mode !== 'practice') return state.mode;
     if(state.currentQuestionId){
       const cat = state.currentQuestionCategory;
-      return cat || 'body';
+      return cat || 'organs';
     }
     if(state.practiceTopic !== 'all') return state.practiceTopic;
-    return 'body';
+    return 'organs';
   }
 
   function categoryOfId(id){
@@ -695,6 +749,7 @@
 
   function pickAt(clientX,clientY){
     if(!plateTransform)return;
+    if(isGallery()){revealPart(galleryId());return;}
     const r=canvas.getBoundingClientRect(), t=plateTransform;
     const y=(clientY-r.top-t.y)/t.s;
     ctx.save();ctx.setTransform(1,0,0,1,0,0);let chosen=null;
@@ -702,8 +757,8 @@
     ctx.restore();if(chosen)onPartChosen(chosen);
   }
   function setMode(mode){
-    window.clearTimeout(state.questionDelayHandle);
-    state.mode = mode; document.body.classList.toggle("practice-mode",mode==="practice");
+    window.clearTimeout(state.questionDelayHandle); stopSpeech();
+    state.mode = mode; state.region='all'; $('hintBtn').textContent='💡 Ayuda'; document.body.classList.toggle("practice-mode",mode==="practice");
     state.selectedId = null;
     state.highlightType = 'selected';
     state.practiceLocked = false;
@@ -713,13 +768,16 @@
     $('partList').classList.toggle('hidden', mode === 'practice');
     updateSectionUI();
     if(mode === 'practice') startPractice();
-    else speakSectionIntro();
+    else if(!isGallery())speakSectionIntro();
     render();
   }
 
   function updateSectionUI(){
     const renderMode = state.mode === 'practice' ? currentPracticeCategoryForView() : state.mode;
     const section = SECTIONS[renderMode];
+    const gallery=isGallery();document.body.classList.toggle('gallery-mode',gallery);$('miniMap').classList.toggle('hidden',!gallery);$('galleryNav').classList.toggle('hidden',!gallery);
+    canvas.setAttribute('aria-label','Lámina táctil del cuerpo humano');
+    if(gallery){$('stageTitle').textContent=section.title;updateGallery();updateProgress();return;}
     $('stageTitle').textContent = `${section.title} • Lámina interactiva`;
     $('stageHelper').textContent = state.mode === 'practice' ? 'Toca la respuesta correcta.' : section.helper;
     $('legendBadge').textContent = state.mode === 'practice'
@@ -833,6 +891,7 @@
   function revealPart(id){
     const mode = state.mode;
     const item = SECTIONS[mode].items[id];
+    if(!item)return;
     state.selectedId = id;
     state.highlightType = 'selected';
     state.discovered[mode].add(id);
@@ -848,7 +907,7 @@
     if(state.mode === 'practice'){
       const total = state.practiceDeck.length || 0;
       $('progressLabel').textContent = 'Pregunta';
-      $('progressCount').textContent = `${Math.min(state.practiceIndex, total)} / ${total}`;
+      $('progressCount').textContent = `${Math.min(state.practiceScore, total)} / ${total}`;
       $('progressBar').style.width = total ? `${(Math.min(state.practiceIndex, total) / total) * 100}%` : '0%';
       return;
     }
@@ -866,7 +925,7 @@
   }
 
   function practicePool(){
-    const cats = state.practiceTopic === 'all' ? ['body','organs','hands','bones'] : [state.practiceTopic];
+    const cats = state.practiceTopic === 'all' ? ['organs','hands','bones'] : [state.practiceTopic];
     const pool = [];
     cats.forEach(cat => {
       Object.keys(SECTIONS[cat].items).forEach(id => pool.push({id, cat}));
@@ -893,11 +952,12 @@
   function nextPracticeQuestion(isFirst=false){
     state.practiceLocked = false;
     state.selectedId = null;
+    $('hintBtn').textContent='💡 Ayuda';
     if(state.practiceIndex >= state.practiceDeck.length){
       $('eyebrow').textContent = 'Práctica terminada';
       $('partName').textContent = '¡Excelente trabajo!';
-      $('partDesc').textContent = `Obtuviste ${state.practiceScore} de ${state.practiceDeck.length} estrellas. Toca ayuda o cambia el tema para volver a empezar.`;
-      state.currentQuestionId = null;
+      $('partDesc').textContent = `Obtuviste ${state.practiceScore} de ${state.practiceDeck.length} estrellas. Toca Jugar otra vez para empezar.`;
+      state.currentQuestionId = null; $('hintBtn').textContent='↻ Jugar otra vez';
       updateProgress();
       render();
       speak(`¡Excelente trabajo! Obtuviste ${state.practiceScore} de ${state.practiceDeck.length} estrellas.`);
@@ -1010,6 +1070,7 @@
 
   function bindEvents(){
     document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+    $('prevCard').onclick=()=>changeGallery(-1);$('nextCard').onclick=()=>changeGallery(1);canvas.addEventListener('keydown',e=>{if(!isGallery())return;if(e.key==='ArrowRight'){e.preventDefault();changeGallery(1)}else if(e.key==='ArrowLeft'){e.preventDefault();changeGallery(-1)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();revealPart(galleryId())}});
     $('settingsBtn').addEventListener('click', () => $('voicePanel').classList.toggle('hidden'));
     $('closeVoiceBtn').addEventListener('click', () => $('voicePanel').classList.add('hidden'));
     $('testVoiceBtn').addEventListener('click', () => speak('Hola. Soy la voz del juego. Toca una parte del cuerpo y te diré su nombre y para qué sirve.'));
@@ -1026,6 +1087,7 @@
     });
     $('repeatBtn').addEventListener('click', () => !state.practiceLocked && speak(state.lastSpeech || 'Toca una parte del cuerpo para escucharla.'));
     $('hintBtn').addEventListener('click', () => {
+      if(state.mode === 'practice' && !state.currentQuestionId){startPractice();return;}
       if(state.mode === 'practice' && state.practiceLocked)return;
       if(state.mode === 'practice' && state.currentQuestionId){
         const id = state.currentQuestionId;
@@ -1071,10 +1133,10 @@
       state.pointerMap.set(e.pointerId, {x:e.clientX, y:e.clientY});
       if(state.pointerMap.size === 1){
         state.pointerStart = {x:e.clientX, y:e.clientY};
-        state.moved = false;
+        state.moved = false;state.didPinch=false;
       } else if(state.pointerMap.size === 2) {
         const pts = [...state.pointerMap.values()];
-        state.pinchDistance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y); state.moved=true;
+        state.pinchDistance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y); state.moved=true;state.didPinch=true;
       }
       e.preventDefault();
     }, { passive:false });
@@ -1098,7 +1160,7 @@
       const dx = e.clientX - prev.x;
       const dy = e.clientY - prev.y;
       if(state.pointerStart && Math.hypot(e.clientX - state.pointerStart.x, e.clientY - state.pointerStart.y) > 6) state.moved = true;
-      if(state.moved){
+      if(state.moved && !isGallery()){
         state.yaw -= dx * 0.012; // giro horizontal corregido
         state.pitch = clamp(state.pitch + dy * 0.008, -1.1, 1.1);
         render();
@@ -1111,7 +1173,7 @@
       const point = state.pointerMap.get(e.pointerId);
       state.pointerMap.delete(e.pointerId);
       if(state.pointerMap.size < 2) state.pinchDistance = 0;
-      if(e.type==='pointerup' && hadOne && !state.moved && point) pickAt(point.x, point.y);
+      if(e.type==='pointerup' && hadOne && point){if(isGallery() && state.moved && !state.didPinch && state.pointerStart){const dx=point.x-state.pointerStart.x,dy=point.y-state.pointerStart.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)changeGallery(dx<0?1:-1);}else if(!state.moved)pickAt(point.x,point.y);}
       state.pointerStart = null;
       e.preventDefault();
     }
@@ -1125,12 +1187,7 @@
     document.addEventListener('gesturestart', e => e.preventDefault(), { passive:false });
     document.addEventListener('gesturechange', e => e.preventDefault(), { passive:false });
     document.addEventListener('gestureend', e => e.preventDefault(), { passive:false });
-    let lastTouchEnd = 0;
-    document.addEventListener('touchend', e => {
-      const now = Date.now();
-      if(now - lastTouchEnd <= 300) e.preventDefault();
-      lastTouchEnd = now;
-    }, { passive:false });
+    document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!canvas.contains(e.target))e.preventDefault();},{passive:false});
   }
 
   function initPWA(){
@@ -1155,7 +1212,7 @@
     initPWA();
     updateSectionUI();
     setupCanvas();
-    speakSectionIntro();
+    if(!isGallery())speakSectionIntro();
   }
 
   init();
