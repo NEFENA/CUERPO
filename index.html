@@ -232,7 +232,13 @@
     .puzzle-mode .viewer-wrap{margin:0;min-height:0;border:0;background:#fff;border-radius:15px}
     .puzzle-mode .viewer-wrap::before{display:none}
     .puzzle-mode .legend-badge{font-size:13px;min-height:32px;padding:7px 2px;background:#f2faf7;color:#24665b}
-    .puzzle-mode canvas{min-height:0;height:clamp(320px,calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),740px);touch-action:none}
+    #puzzleHelpBtn{display:none}
+    .puzzle-mode #puzzleHelpBtn{position:absolute;top:2px;left:4px;z-index:4;display:grid;place-items:center;width:42px;height:38px;border-radius:11px;background:#fff;border:1px solid #cbdce4;color:#617b89;box-shadow:0 1px 3px #23364814}
+    #puzzleHelpBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .puzzle-mode #puzzleHelpBtn[aria-pressed="true"]{background:#fff0b8;border-color:#e0b74f;color:#9b690b}
+    #puzzleHelpBtn[aria-pressed="true"] svg{fill:#ffe18a}
+    .puzzle-mode .legend-badge{min-height:42px;padding:5px 48px;display:flex;align-items:center;justify-content:center}
+    .puzzle-mode canvas{min-height:0;height:clamp(320px,calc(100dvh - 170px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),740px);touch-action:none}
     .puzzle-mode .info.card{width:100%;position:static;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px;box-shadow:none;border-radius:14px}
     .puzzle-mode .info .actions{margin:0;order:2}.puzzle-mode .info .progress{margin:0;flex:1}.puzzle-mode .progress-head{font-size:13px;gap:6px}.puzzle-mode #hintBtn{padding:8px 10px;font-size:12px;box-shadow:none}
     .puzzle-mode main{padding-top:5px;padding-bottom:6px;min-height:0}
@@ -296,6 +302,7 @@
       </div>
       <div class="region-row" id="regionRow" aria-label="Regiones"></div>
       <div class="viewer-wrap" id="viewerWrap">
+        <button id="puzzleHelpBtn" type="button" aria-label="Activar ayuda" title="Activar ayuda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7v1H9z"/><path d="M12 4a4 4 0 0 0-4 4"/></svg></button>
         <div class="legend-badge" id="legendBadge">Toca una parte del modelo para escuchar su nombre y su función.</div>
         <div class="model-row"><canvas id="scene" width="900" height="900" aria-label="Lámina táctil del cuerpo humano" tabindex="0"></canvas><aside id="miniMap" class="mini-map hidden" aria-label="Ubicación en el cuerpo"><span>¿Dónde está?</span><svg id="mapSvg" viewBox="0 0 120 254" role="img" aria-label="Ubicación anatómica aproximada"></svg><span class="map-orientation" id="mapOrientation">Vista frontal</span></aside></div>
         <div class="view-tools">
@@ -802,7 +809,7 @@
   function isPuzzle(){return PUZZLE_MODES.includes(state.mode)}
   function renderMiniMap(mode,id){const key=MINI_MAP_BY_MODE[mode]||'body',cfg=MINI_MAPS[key];$('mapSvg').setAttribute('viewBox',cfg.viewBox);$('mapSvg').innerHTML=cfg.base+`<g id="mapMarks" fill="#e26150" fill-opacity=".76" stroke="#b34538" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${MAP_MARKS[id]||''}</g>`;}
   function resetGalleryMode(mode){if(galleryIndex[mode]!==undefined)galleryIndex[mode]=0;}
-  function resetPuzzle(mode){const board=puzzleState[mode];board.placed=new Set();board.done=false;board.pieces={};board.selected=null;board.order=shuffle(PUZZLES[mode].pieces.map(p=>p.id));state.puzzleDragId=null;PUZZLES[mode].pieces.forEach(piece=>{board.pieces[piece.id]={x:0,y:0,homeX:0,homeY:0,placed:false,needsLayout:true};});}
+  function resetPuzzle(mode){const board=puzzleState[mode];board.placed=new Set();board.done=false;board.pieces={};board.selected=null;board.help=false;updatePuzzleHelpButton(false);board.order=shuffle(PUZZLES[mode].pieces.map(p=>p.id));state.puzzleDragId=null;PUZZLES[mode].pieces.forEach(piece=>{board.pieces[piece.id]={x:0,y:0,homeX:0,homeY:0,placed:false,needsLayout:true};});}
   function galleryKeys(){return Object.keys(SECTIONS[state.mode].items)}
   function galleryId(){return galleryKeys()[galleryIndex[state.mode]]}
   function stopSpeech(){if(state.currentUtterance){state.currentUtterance.onend=null;state.currentUtterance.onerror=null;state.currentUtterance=null;}if('speechSynthesis' in window)speechSynthesis.cancel();state.lastSpeech='';}
@@ -982,7 +989,7 @@
     puzzleRects=[];drawPuzzleBody(cfg.source,r);
     for(const p of cfg.pieces){const [x,y,w,h]=p.b,slot={x:r.x+x*r.w/240,y:r.y+y*r.h/420,w:w*r.w/240,h:h*r.h/420};slot.cx=slot.x+slot.w/2;slot.cy=slot.y+slot.h/2;puzzleRects.push({id:p.id,target:slot});}
     // Anatomical layering keeps the heart and the other foreground pieces visible.
-    for(const p of cfg.pieces){const placed=board.placed.has(p.id);drawWorksheetPiece(p,puzzleRects.find(q=>q.id===p.id).target,!placed,!placed&&(board.selected===p.id||state.puzzleDragId===p.id));}
+    for(const p of cfg.pieces){const placed=board.placed.has(p.id);drawWorksheetPiece(p,puzzleRects.find(q=>q.id===p.id).target,!placed,!placed&&board.help&&(board.selected===p.id||state.puzzleDragId===p.id));}
     const order=board.order||cfg.pieces.map(p=>p.id);
     order.forEach((id,i)=>{const st=board.pieces[id],p=cfg.pieces.find(q=>q.id===id);st.homeX=layout.trayX;st.homeY=layout.gap+i*(layout.cardH+layout.gap);st.w=layout.trayW;st.h=layout.cardH;if(state.puzzleDragId!==id){st.x=st.homeX;st.y=st.homeY;}if(st.placed||state.puzzleDragId===id)return;
       ctx.save();ctx.fillStyle=board.selected===id?'#e3f8ee':'#f9fcfd';ctx.strokeStyle=board.selected===id?'#299c85':'#cbdce4';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.roundRect(st.x,st.y,st.w,st.h,10);ctx.fill();ctx.stroke();ctx.restore();
@@ -1394,7 +1401,18 @@
     $('soundBtn').setAttribute('aria-label', state.muted ? 'Activar voz' : 'Desactivar voz');
   }
 
+  function updatePuzzleHelpButton(on){
+    const btn=$('puzzleHelpBtn');
+    btn.setAttribute('aria-pressed',String(on));
+    btn.setAttribute('aria-label',on?'Desactivar ayuda':'Activar ayuda');
+    btn.title=on?'Desactivar ayuda':'Activar ayuda';
+  }
   function bindEvents(){
+    $('puzzleHelpBtn').addEventListener('click',()=>{
+      if(!isPuzzle())return;
+      const board=puzzleState[state.mode];
+      board.help=!board.help;updatePuzzleHelpButton(board.help);render();
+    });
     document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
     $('homeBtn').onclick=()=>setMode('home');
     for(const m of LEARN_MODES){const o=document.createElement('option');o.value=m;o.textContent=SECTIONS[m].title;$('practiceFilter').appendChild(o);} $('practiceFilter').onchange=e=>{stopSpeech();state.practiceTopic=e.target.value;startPractice();};
