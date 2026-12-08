@@ -91,7 +91,7 @@
     .region-row,.topic-row{display:flex;gap:7px;overflow:auto;padding-bottom:2px;scrollbar-width:none}
     .region-row::-webkit-scrollbar,.topic-row::-webkit-scrollbar{display:none}
     .region-btn,.chip{flex:none;border:1px solid var(--line);background:#fff;color:#446278;padding:9px 12px;white-space:nowrap}
-    .region-btn.on,.chip.on{background:#daf8f0;border-color:#76c8b7;color:#12685d}
+    .region-btn.on,.chip.on{background:linear-gradient(180deg,#e8fff9,#cff7eb);border-color:#61c6ae;color:#12685d;box-shadow:inset 0 0 0 1px rgba(97,198,174,.25),0 2px 0 rgba(97,198,174,.35)}
     .viewer-wrap{
       margin-top:10px;position:relative;border-radius:22px;overflow:hidden;
       background:linear-gradient(180deg,#f9feff,#e7f4fa 60%,#dcecf5 100%);
@@ -162,7 +162,31 @@
     }
 
     html,body{width:100%;max-width:100%;overflow-x:hidden}main,.layout,.stage,.info,.topbar,.titles{min-width:0}.layout{grid-template-columns:minmax(0,1fr) minmax(0,370px)}.region-row{max-width:100%;min-width:0}.legend-badge{position:static;max-width:none;border:0;border-radius:0;text-align:center;background:#f8fcfd;padding:7px;font-size:11px}.viewer-wrap{background:#fff}.stage-header .helper{display:none}.top-actions{flex:none}.topbar .titles{flex:1}.tab{min-width:0;overflow-wrap:anywhere}.viewer-wrap canvas{min-height:0}.view-tools{bottom:8px}.region-btn{font-size:12px}.stage-title{letter-spacing:.6px}
-    @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.topbar .titles h1{font-size:18px}.titles p{display:none}.tab{font-size:10px;padding:7px 1px}.tab span{font-size:19px}.viewer-wrap{min-height:0}canvas{height:clamp(310px,55dvh,620px)}.stage-header{margin-bottom:5px}.region-row{gap:5px}.region-btn{padding:7px 9px}.info.card{min-width:0}.practice-mode .info{order:-1}.practice-mode canvas{height:clamp(250px,44dvh,540px)}}
+    @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.topbar .titles h1{font-size:18px}.titles p{display:none}.tab{font-size:10px;padding:7px 1px}.tab span{font-size:19px}.viewer-wrap{min-height:0}canvas{height:clamp(310px,55dvh,620px)}.stage-header{margin-bottom:5px}.region-row{gap:5px}.region-btn{padding:7px 9px}.info.card{min-width:0}.practice-mode .info{order:-1}.practice-mode canvas{height:clamp(270px,48dvh,560px)}}
+  
+    .practice-mode .info.card{padding:12px 14px}
+    .practice-mode .info h2{font-size:clamp(22px,7vw,30px);margin:6px 0 4px}
+    .practice-mode #partDesc{display:none}
+    .practice-mode .actions{margin-top:10px}
+    .practice-mode .primary-btn,.practice-mode .ghost-btn{padding:10px 13px}
+    .practice-mode .topic-block{display:none !important}
+    .practice-mode .bar{display:none}
+    .practice-mode .progress{margin-top:10px}
+    .practice-mode .progress-head{font-size:15px;color:#456177}
+    .practice-mode .stage-header{display:none}
+    .practice-mode .legend-badge{font-size:10px;padding:5px 8px}
+    .practice-mode .viewer-wrap{margin-top:6px}
+    .practice-mode .stage{padding-top:8px}
+    .practice-mode .region-row{padding-top:2px}
+    .practice-mode .part-list{display:none !important}
+    @media (max-width:700px){
+      .practice-mode .info.card{padding:10px 12px;border-radius:18px}
+      .practice-mode .actions{gap:6px}
+      .practice-mode .primary-btn,.practice-mode .ghost-btn{font-size:13px;padding:9px 12px;border-radius:12px}
+      .practice-mode .progress-head{font-size:13px}
+      .practice-mode .region-btn{font-size:11px;padding:7px 8px}
+    }
+
   </style>
 </head>
 <body>
@@ -285,6 +309,7 @@
     currentUtterance: null,
     renderShapes: [],
     practiceTopic: 'all',
+    currentQuestionCategory: 'body',
     practiceDeck: [],
     practiceIndex: 0,
     practiceScore: 0,
@@ -492,10 +517,28 @@
   const P=(d)=>new Path2D(d);
   function shape(id,d,color,stroke='#77584a',depth=0,detail=false){
     const path=P(d), t=plateTransform;
-    const offset= Math.sin(state.yaw)*depth*t.s;
+    const side=Math.sin(state.yaw);
+    const offset= side*depth*t.s;
     ctx.save();ctx.translate(t.x+offset,t.y);ctx.scale(t.s*t.fx,t.s);ctx.lineJoin='round';ctx.lineCap='round';
-    if(color){const grad=ctx.createLinearGradient(35,20,285,300);grad.addColorStop(0,tint(color,.20));grad.addColorStop(.48,color);grad.addColorStop(1,tint(color,-.13));ctx.fillStyle=grad;ctx.fill(path);}
-    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=detail?1.35:1.4;ctx.stroke(path);}
+    if(color && !detail){
+      const layers=Math.max(0,Math.round(Math.abs(side)*7));
+      if(layers){
+        for(let i=layers;i>=1;i--){
+          ctx.save();
+          ctx.translate(i*Math.sign(side)*1.5,0);
+          const sideGrad=ctx.createLinearGradient(side>0?35:285,20,side>0?285:35,300);
+          sideGrad.addColorStop(0,tint(color,-.33));
+          sideGrad.addColorStop(1,tint(color,-.12));
+          ctx.fillStyle=sideGrad;
+          ctx.globalAlpha=.42;
+          ctx.fill(path);
+          if(stroke){ctx.globalAlpha=.28;ctx.strokeStyle=tint(stroke,-.15);ctx.lineWidth=1.1;ctx.stroke(path);}
+          ctx.restore();
+        }
+      }
+    }
+    if(color){const grad=ctx.createLinearGradient(side>0?20:300,20,side>0?300:20,300);grad.addColorStop(0,tint(color,.24));grad.addColorStop(.42,color);grad.addColorStop(1,tint(color,-.18));ctx.fillStyle=grad;ctx.fill(path);}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=detail?1.35:1.45;ctx.stroke(path);}
     if(id===state.selectedId&&id){ctx.strokeStyle=state.highlightType==='wrong'?'#f39c36':'#00a998';ctx.lineWidth=3.5;ctx.stroke(path);}
     ctx.restore();if(id)state.renderShapes.push({id,path,offset,strokeOnly:!color,hitWidth:12});
   }
@@ -613,7 +656,7 @@
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const base=Math.min((w-30)/r[2],(h-28)/r[3]);
     const s=base*state.zoom/(cfg.zoom||1);
-    const fx=Math.max(.38,Math.abs(Math.cos(state.yaw)))* (Math.cos(state.yaw)<0?-1:1);
+    const fx=(0.72+0.28*Math.abs(Math.cos(state.yaw)))*(Math.cos(state.yaw)<0?-1:1);
     plateTransform={s,fx,x:w/2-(r[0]+r[2]/2)*s*fx,y:h/2-(r[1]+r[3]/2)*s};
     if(mode==='body')bodyPlate();else if(mode==='organs')organPlate();else if(mode==='hands')handPlate();else bonePlate();
   }
@@ -678,9 +721,9 @@
     const renderMode = state.mode === 'practice' ? currentPracticeCategoryForView() : state.mode;
     const section = SECTIONS[renderMode];
     $('stageTitle').textContent = `${section.title} • Lámina interactiva`;
-    $('stageHelper').textContent = state.mode === 'practice' ? 'Toca la respuesta correcta. La siguiente pregunta avanza sola.' : section.helper;
+    $('stageHelper').textContent = state.mode === 'practice' ? 'Toca la respuesta correcta.' : section.helper;
     $('legendBadge').textContent = state.mode === 'practice'
-      ? 'Escucha la pregunta, toca la parte correcta y espera la siguiente.'
+      ? 'Escucha y toca la parte correcta.'
       : 'Toca una parte del modelo para escuchar su nombre y su función.';
     buildRegionButtons(section);
     buildPartButtons(renderMode);
@@ -693,20 +736,29 @@
     updateProgress();
   }
 
+  function highlightRegionButtons(){
+    document.querySelectorAll('#regionRow .region-btn').forEach(btn => {
+      btn.classList.toggle('on', btn.dataset.region === state.region);
+    });
+  }
+
   function buildRegionButtons(section){
+    if(!section.regions[state.region]) state.region = 'all';
     $('regionRow').innerHTML = '';
     Object.entries(section.regions).forEach(([key,val]) => {
       const b = document.createElement('button');
-      b.className = 'region-btn' + (state.region === key ? ' on' : '');
+      b.className = 'region-btn';
       b.textContent = val.label;
-      b.onclick = () => { state.region = key; applyRegionView(section.regions[key]); render(); };
+      b.dataset.region = key;
+      b.onclick = () => {
+        state.region = key;
+        applyRegionView(section.regions[key]);
+        highlightRegionButtons();
+        render();
+      };
       $('regionRow').appendChild(b);
     });
-    if(!section.regions[state.region]) state.region = 'all';
-    document.querySelectorAll('#regionRow .region-btn').forEach((btn, index) => {
-      const key = Object.keys(section.regions)[index];
-      btn.classList.toggle('on', key === state.region);
-    });
+    highlightRegionButtons();
   }
 
   function buildPartButtons(mode){
@@ -795,7 +847,7 @@
   function updateProgress(){
     if(state.mode === 'practice'){
       const total = state.practiceDeck.length || 0;
-      $('progressLabel').textContent = 'Progreso de práctica';
+      $('progressLabel').textContent = 'Pregunta';
       $('progressCount').textContent = `${Math.min(state.practiceIndex, total)} / ${total}`;
       $('progressBar').style.width = total ? `${(Math.min(state.practiceIndex, total) / total) * 100}%` : '0%';
       return;
@@ -855,14 +907,14 @@
     state.currentQuestionId = next.id; state.currentQuestionCategory=next.cat;
     const cat = next.cat;
     $('stageTitle').textContent = `Práctica • ${PRACTICE_LABELS[cat]}`;
-    $('stageHelper').textContent = 'Toca la respuesta correcta. La siguiente pregunta avanza sola.';
+    $('stageHelper').textContent = 'Toca la respuesta correcta.';
     const item = SECTIONS[cat].items[next.id];
     state.region = item.region in SECTIONS[cat].regions ? item.region : 'all';
     applyRegionView(SECTIONS[cat].regions[state.region] || SECTIONS[cat].regions.all);
     buildRegionButtons(SECTIONS[cat]);
     $('eyebrow').textContent = `Práctica • ${state.practiceIndex + 1} de ${state.practiceDeck.length}`;
     $('partName').textContent = questionText(item.name);
-    $('partDesc').textContent = `Tema: ${state.practiceTopic === 'all' ? PRACTICE_LABELS[cat] : PRACTICE_LABELS[state.practiceTopic]}. Toca la respuesta correcta.`;
+    $('partDesc').textContent = `Toca la respuesta correcta.`;
     updateProgress();
     render();
     const prefix = isFirst ? 'Comencemos. ' : '';
@@ -998,7 +1050,7 @@
       state.practiceTopic = btn.dataset.topic;
       if(state.mode === 'practice'){
         $('stageTitle').textContent = 'Práctica • Lámina interactiva';
-        $('legendBadge').textContent = 'Escucha la pregunta, toca la parte correcta y espera la siguiente.';
+        $('legendBadge').textContent = 'Escucha y toca la parte correcta.';
         startPractice();
       }
     }));
