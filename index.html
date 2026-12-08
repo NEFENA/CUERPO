@@ -28,7 +28,7 @@
       --radius:24px;
     }
     *{box-sizing:border-box}
-    html,body{height:100%}
+    html,body{height:100%;background:radial-gradient(circle at top left,#f9ffff 0,#eef7fb 37%,#e6f1f8 100%);overflow-x:hidden}
     body{
       margin:0;
       font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -39,6 +39,8 @@
       -webkit-text-size-adjust:100%;
       touch-action:manipulation;
       user-select:none;
+      padding-top:max(6px, env(safe-area-inset-top));
+      padding-bottom:max(8px, env(safe-area-inset-bottom));
     }
     button,select{font:inherit}
     button{
@@ -47,7 +49,7 @@
       -webkit-tap-highlight-color:transparent;
     }
     button:focus-visible,select:focus-visible{outline:3px solid #1f82ff;outline-offset:3px}
-    main{max-width:1150px;margin:0 auto;padding:12px 12px 18px}
+    main{max-width:1150px;margin:0 auto;padding:12px 12px calc(18px + env(safe-area-inset-bottom));min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
     .topbar{
       display:flex;align-items:center;gap:10px;margin-bottom:12px;
     }
@@ -58,7 +60,7 @@
     }
     .titles h1{margin:0;font-size:clamp(20px,4.4vw,31px);line-height:1.05;letter-spacing:-.8px}
     .titles p{margin:4px 0 0;color:var(--muted);font-size:13px}
-    .top-actions{margin-left:auto;display:flex;gap:8px}
+    .top-actions{display:none!important}
     .icon-btn{
       width:46px;height:46px;border-radius:15px;background:var(--card);color:#36556f;
       box-shadow:0 5px 18px rgba(45,85,116,.12);border:1px solid var(--line);font-size:20px;
@@ -67,7 +69,8 @@
       background:rgba(255,255,255,.93);backdrop-filter:blur(9px);border:1px solid var(--line);
       box-shadow:var(--shadow);border-radius:var(--radius);
     }
-    .voice-panel{padding:14px 14px 12px;margin-bottom:10px}
+    .install-note{display:none!important}
+    .voice-panel{display:none!important;padding:14px 14px 12px;margin-bottom:10px}
     .voice-grid{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:end}
     .voice-panel label{display:block;font-size:13px;font-weight:800;margin-bottom:6px;color:#31556f}
     .voice-panel select{width:100%;padding:11px 12px;border-radius:14px;border:1px solid #c8d8e5;background:#fff;color:var(--ink)}
@@ -210,6 +213,15 @@
 
     .home-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0;max-width:740px;margin-inline:auto}.home-menu .tab{min-height:118px;border-radius:23px;padding:12px 5px;background:#fff;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 #d2e2e9}.home-menu .tab span{font-size:38px}.home-menu .tab:last-child{background:#fff4d9;border-color:#eed39b;color:#855b14}.home-intro{text-align:center;margin:25px 0 8px;font-weight:850;font-size:clamp(20px,5vw,30px)}.home-sub{text-align:center;color:#526f80;margin:0 0 12px;font-size:14px}.home-mode .layout,.home-mode .section-header,.home-mode .footer-note{display:none!important}.home-mode #homeScreen{display:block}.section-header{display:flex;align-items:center;gap:10px;margin:6px 0 12px}.section-header button{background:white;border:1px solid #d6e4ee;color:#21677a;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:850;box-shadow:0 3px 0 #dbe8ee}.section-header strong{font-size:17px;color:#31576c}.practice-mode .region-row.extra-practice{display:none}.practice-mode .extra-practice~.viewer-wrap canvas{touch-action:none}.practice-mode #partDesc{display:none}.practice-mode .info.card{padding:10px 12px}.practice-mode .info .actions{margin-top:6px}.practice-mode .progress{margin-top:6px}.practice-mode .info h2{margin:4px 0;font-size:clamp(20px,5.3vw,28px)}.practice-mode .legend-badge{display:none}.practice-mode .viewer-wrap{margin-top:0}.practice-mode .stage{padding:7px}.practice-mode .stage .view-tools{display:none}.practice-mode .topic-block{display:none!important}.practice-mode .stage-title{display:none}.practice-mode .stage-header{display:none}.practice-mode .progress-head{font-size:12px}.home-menu .tab[aria-selected=true]{background:white;color:#436078;border-color:var(--line)}.home-menu .tab:last-child[aria-selected=true]{background:#fff4d9}
     @media(max-width:700px){.home-menu{gap:10px;margin-top:18px}.home-menu .tab{min-height:105px;font-size:13px;border-radius:19px}.home-menu .tab span{font-size:35px}.home-intro{margin-top:22px}.section-header{margin:5px 0 9px}.section-header button{padding:9px 12px}.practice-mode canvas{height:clamp(270px,48dvh,550px)}.gallery-mode canvas{height:clamp(270px,49dvh,510px)}}
+    .puzzle-mode .region-row,.puzzle-mode .part-list,.puzzle-mode .topic-block,.puzzle-mode .view-tools,.puzzle-mode #miniMap,.puzzle-mode #galleryNav{display:none!important}
+    .puzzle-mode .stage-header{margin-bottom:6px}
+    .puzzle-mode .viewer-wrap{min-height:560px;background:linear-gradient(180deg,#fbfeff,#edf6fb 60%,#e4eff7 100%)}
+    .puzzle-mode canvas{height:clamp(400px,66dvh,760px);min-height:520px}
+    .puzzle-mode .legend-badge{max-width:unset;font-size:13px}
+    .puzzle-mode .info.card{padding:14px 16px}
+    .puzzle-mode .info h2{font-size:clamp(24px,5.6vw,34px)}
+    .puzzle-mode .progress{margin-top:10px}
+    @media(display-mode:standalone){main{padding-top:max(6px, env(safe-area-inset-top));padding-bottom:max(18px, env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body class="home-mode">
@@ -251,6 +263,9 @@
       <button class="tab" data-mode="teeth"><span>🦷</span>Mis dientes</button>
       <button class="tab" data-mode="eyes"><span>👁️</span>Mis ojos</button>
       <button class="tab" data-mode="ears"><span>👂</span>Mis oídos</button>
+      <button class="tab" data-mode="buildOrgans"><span>🧩</span>Armar órganos</button>
+      <button class="tab" data-mode="buildBones"><span>🦴</span>Armar esqueleto</button>
+      <button class="tab" data-mode="buildMuscles"><span>💪</span>Armar músculos</button>
       <button class="tab" data-mode="practice"><span>⭐</span>Practicar</button>
     </nav>
   </section>
@@ -265,7 +280,7 @@
       <div class="region-row" id="regionRow" aria-label="Regiones"></div>
       <div class="viewer-wrap" id="viewerWrap">
         <div class="legend-badge" id="legendBadge">Toca una parte del modelo para escuchar su nombre y su función.</div>
-        <div class="model-row"><canvas id="scene" width="900" height="900" aria-label="Lámina táctil del cuerpo humano" tabindex="0"></canvas><aside id="miniMap" class="mini-map hidden" aria-label="Ubicación en el cuerpo"><span>¿Dónde está?</span><svg id="mapSvg" viewBox="0 0 120 254" role="img" aria-label="Ubicación anatómica aproximada"><g fill="#e2eaf0" stroke="#a5b6c3" stroke-width="1.3" stroke-linejoin="round"><path d="M48 45 L48 53 Q33 54 26 63 L17 103 10 137 Q8 145 14 147 L22 145 34 109 39 87 40 130 35 160 38 202 37 235 29 242 Q26 247 36 248 L52 248 Q55 247 54 240 L54 210 58 174 60 154 62 174 66 210 66 240 Q65 247 68 248 L84 248 Q94 247 91 242 L83 235 82 202 85 160 80 130 81 87 86 109 98 145 106 147 Q112 145 110 137 L103 103 94 63 Q87 54 72 53 L72 45Z"/><ellipse cx="60" cy="26" rx="19" ry="23"/><path d="M41 25 Q35 21 37 31 Q38 36 42 36 M79 25 Q85 21 83 31 Q82 36 78 36"/></g><g id="mapMarks" fill="#e26150" fill-opacity=".76" stroke="#b34538" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></g></svg><span class="map-orientation" id="mapOrientation">Vista frontal</span></aside></div>
+        <div class="model-row"><canvas id="scene" width="900" height="900" aria-label="Lámina táctil del cuerpo humano" tabindex="0"></canvas><aside id="miniMap" class="mini-map hidden" aria-label="Ubicación en el cuerpo"><span>¿Dónde está?</span><svg id="mapSvg" viewBox="0 0 120 254" role="img" aria-label="Ubicación anatómica aproximada"></svg><span class="map-orientation" id="mapOrientation">Vista frontal</span></aside></div>
         <div class="view-tools">
           <button class="tool-btn" id="zoomInBtn" aria-label="Acercar">＋</button>
           <button class="tool-btn" id="zoomOutBtn" aria-label="Alejar">－</button>
@@ -353,7 +368,8 @@
     pinchDistance: 0,
     viewPanX: 0,
     viewPanY: 0,
-    autoSpin: false
+    autoSpin: false,
+    puzzleDragId: null
   };
 
   function makePart(name, desc, region, parts){ return { name, desc, region, parts }; }
@@ -467,6 +483,38 @@
 
   const EXTRA_MODES=['muscles','senses','teeth','eyes','ears'];
   const LEARN_MODES=['organs','hands','bones',...EXTRA_MODES];
+  const PUZZLE_MODES=['buildOrgans','buildBones','buildMuscles'];
+  const MINI_MAPS={
+    body:{viewBox:'0 0 120 254',base:`<g fill="#e2eaf0" stroke="#a5b6c3" stroke-width="1.3" stroke-linejoin="round"><path d="M48 45 L48 53 Q33 54 26 63 L17 103 10 137 Q8 145 14 147 L22 145 34 109 39 87 40 130 35 160 38 202 37 235 29 242 Q26 247 36 248 L52 248 Q55 247 54 240 L54 210 58 174 60 154 62 174 66 210 66 240 Q65 247 68 248 L84 248 Q94 247 91 242 L83 235 82 202 85 160 80 130 81 87 86 109 98 145 106 147 Q112 145 110 137 L103 103 94 63 Q87 54 72 53 L72 45Z"/><ellipse cx="60" cy="26" rx="19" ry="23"/><path d="M41 25 Q35 21 37 31 Q38 36 42 36 M79 25 Q85 21 83 31 Q82 36 78 36" fill="none"/></g>`},
+    head:{viewBox:'0 0 120 120',base:`<g fill="#e2eaf0" stroke="#a5b6c3" stroke-width="1.4" stroke-linejoin="round"><ellipse cx="60" cy="56" rx="33" ry="40"/><path d="M47 95 Q60 107 73 95" fill="none"/><path d="M40 34 Q36 32 37 42 Q38 47 42 46" fill="none"/><path d="M80 34 Q84 32 83 42 Q82 47 78 46" fill="none"/></g>`},
+    mouth:{viewBox:'0 0 120 76',base:`<g fill="#f2d8d7" stroke="#c48b8b" stroke-width="1.4" stroke-linejoin="round"><path d="M17 38 Q60 9 103 38 Q60 68 17 38Z"/><path d="M29 38 Q60 25 91 38 Q60 52 29 38Z" fill="#fff6f5" stroke="#d4b3b1"/></g>`}
+  };
+  const MINI_MAP_BY_MODE={senses:'head',eyes:'head',ears:'head',teeth:'mouth'};
+  const PUZZLES={
+    buildOrgans:{title:'Armar órganos',source:'organs',prompt:'Arrastra cada órgano al lugar correcto.',pieces:[
+      {id:'brain',label:'Cerebro',target:[120,66,74,52]},
+      {id:'lungs',label:'Pulmones',target:[120,122,108,82]},
+      {id:'heart',label:'Corazón',target:[136,129,38,38]},
+      {id:'liver',label:'Hígado',target:[154,176,88,38]},
+      {id:'stomach',label:'Estómago',target:[98,176,56,56]}
+    ]},
+    buildBones:{title:'Armar esqueleto',source:'bones',prompt:'Arrastra cada hueso al lugar correcto.',pieces:[
+      {id:'skull',label:'Cráneo',target:[120,64,72,72]},
+      {id:'ribs',label:'Costillas',target:[120,132,106,84]},
+      {id:'spine',label:'Columna',target:[120,164,28,148]},
+      {id:'pelvis',label:'Pelvis',target:[120,222,90,52]},
+      {id:'femur',label:'Fémur',target:[120,310,76,138]}
+    ]},
+    buildMuscles:{title:'Armar músculos',source:'muscles',prompt:'Arrastra cada músculo al lugar correcto.',pieces:[
+      {id:'deltoid',label:'Deltoides',target:[120,96,116,54]},
+      {id:'pectoral',label:'Pectorales',target:[120,134,102,56]},
+      {id:'abdominals',label:'Abdominales',target:[120,193,78,82]},
+      {id:'quadriceps',label:'Cuádriceps',target:[120,286,72,110]},
+      {id:'calves',label:'Gemelos',target:[120,372,68,76]}
+    ]}
+  };
+  const puzzleState=Object.fromEntries(PUZZLE_MODES.map(mode=>[mode,{pieces:{},placed:new Set(),done:false}]));
+  let puzzleRects=[];
   const EXTRA_DATA={
     muscles:{title:'Mis músculos',items:[
       ['biceps','Bíceps','El bíceps ayuda a doblar el brazo por el codo.','el bíceps','<path d="M32 70 L27 99 M88 70 L93 99" fill="none" stroke-width="9"/>'],
@@ -728,13 +776,21 @@
   const GALLERY_BOUNDS={organs:{brain:[110,8,100,90],trachea:[123,100,74,90],lungs:[82,132,156,120],heart:[120,129,105,114],liver:[76,225,116,66],stomach:[155,214,77,112],kidneys:[74,242,172,88],smallIntestine:[96,294,120,89],largeIntestine:[84,280,155,116],bladder:[130,350,60,62]},bones:{skull:[106,4,108,112],jaw:[124,94,72,57],clavicle:[75,135,170,38],ribs:[78,145,164,154],spine:[135,108,50,247],pelvis:[89,274,142,94],humerus:[52,151,48,118],radiusUlna:[29,250,61,82],femur:[90,307,66,188],patella:[104,458,32,36],tibiaFibula:[103,475,40,139],handBones:[21,313,42,62],footBones:[89,594,53,53]}};
   const MAP_MARKS={brain:'<ellipse cx="60" cy="20" rx="13" ry="10"/>',trachea:'<path d="M60 44 L60 73 M60 67 L50 79 M60 67 L70 79" fill="none" stroke-width="4"/>',lungs:'<path d="M55 65 Q42 63 42 86 Q43 99 55 94Z M65 65 Q78 63 78 86 Q77 99 65 94Z"/>',heart:'<path d="M63 78 Q55 70 53 80 Q51 87 65 96 Q78 82 70 77 Q67 75 63 78Z"/>',liver:'<path d="M43 95 Q56 89 65 97 Q60 108 43 107Z"/>',stomach:'<path d="M68 95 Q68 106 75 107 Q80 118 65 122 Q57 117 63 110 Q70 107 68 95Z"/>',kidneys:'<ellipse cx="47" cy="112" rx="6" ry="9"/><ellipse cx="73" cy="112" rx="6" ry="9"/>',smallIntestine:'<rect x="48" y="119" width="24" height="19" rx="8"/>',largeIntestine:'<path d="M47 139 L44 119 Q60 114 76 119 L73 137 L66 143" fill="none" stroke-width="5"/>',bladder:'<ellipse cx="60" cy="145" rx="8" ry="6"/>',skull:'<ellipse cx="60" cy="23" rx="16" ry="19"/>',jaw:'<path d="M45 34 Q60 54 75 34 L72 45 Q60 53 48 45Z"/>',clavicle:'<path d="M60 60 Q48 54 37 63 M60 60 Q72 54 83 63" fill="none" stroke-width="4"/>',ribs:'<path d="M46 65 Q60 59 74 65 L78 91 Q60 106 42 91Z"/>',spine:'<path d="M60 46 L60 141" fill="none" stroke-width="5"/>',pelvis:'<path d="M43 129 Q53 122 60 132 Q67 122 77 129 L74 150 60 144 46 150Z"/>',humerus:'<path d="M33 66 L25 104 M87 66 L95 104" fill="none" stroke-width="5"/>',radiusUlna:'<path d="M25 108 L15 139 M95 108 L105 139" fill="none" stroke-width="5"/>',femur:'<path d="M46 155 L46 196 M74 155 L74 196" fill="none" stroke-width="6"/>',patella:'<ellipse cx="46" cy="199" rx="5" ry="5"/><ellipse cx="74" cy="199" rx="5" ry="5"/>',tibiaFibula:'<path d="M46 207 L45 236 M74 207 L75 236" fill="none" stroke-width="5"/>',handBones:'<ellipse cx="14" cy="143" rx="6" ry="9"/><ellipse cx="106" cy="143" rx="6" ry="9"/>',footBones:'<ellipse cx="42" cy="242" rx="12" ry="5"/><ellipse cx="78" cy="242" rx="12" ry="5"/>'};
   const galleryIndex=Object.fromEntries(LEARN_MODES.map(m=>[m,0]));
-  for(const m of EXTRA_MODES){GALLERY_BOUNDS[m]={};for(const [id,name,desc,article,mark] of EXTRA_DATA[m].items){GALLERY_BOUNDS[m][id]=[0,0,240,240];MAP_MARKS[id]=mark||(m==='teeth'?'<ellipse cx="60" cy="37" rx="8" ry="4"/>':m==='eyes'?'<ellipse cx="52" cy="24" rx="5" ry="3"/><ellipse cx="68" cy="24" rx="5" ry="3"/>':'<ellipse cx="39" cy="29" rx="4" ry="8"/><ellipse cx="81" cy="29" rx="4" ry="8"/>');}}
+  for(const m of EXTRA_MODES){GALLERY_BOUNDS[m]={};for(const [id,name,desc,article,mark] of EXTRA_DATA[m].items){GALLERY_BOUNDS[m][id]=[0,0,240,240];MAP_MARKS[id]=mark||(m==='teeth'?'<ellipse cx="60" cy="37" rx="8" ry="4"/>':m==='eyes'?'<ellipse cx="52" cy="56" rx="10" ry="6"/><ellipse cx="68" cy="56" rx="10" ry="6"/>':'<ellipse cx="39" cy="56" rx="6" ry="11"/><ellipse cx="81" cy="56" rx="6" ry="11"/>');}}
+  MAP_MARKS.incisor='<rect x="49" y="30" width="22" height="12" rx="3"/>';
+  MAP_MARKS.canine='<rect x="39" y="31" width="11" height="11" rx="3"/><rect x="70" y="31" width="11" height="11" rx="3"/>';
+  MAP_MARKS.premolar='<rect x="30" y="31" width="12" height="11" rx="3"/><rect x="78" y="31" width="12" height="11" rx="3"/>';
+  MAP_MARKS.molar='<rect x="19" y="30" width="15" height="12" rx="3"/><rect x="86" y="30" width="15" height="12" rx="3"/>';
   function isGallery(){return LEARN_MODES.includes(state.mode)&&state.mode!=='hands'}
+  function isPuzzle(){return PUZZLE_MODES.includes(state.mode)}
+  function renderMiniMap(mode,id){const key=MINI_MAP_BY_MODE[mode]||'body',cfg=MINI_MAPS[key];$('mapSvg').setAttribute('viewBox',cfg.viewBox);$('mapSvg').innerHTML=cfg.base+`<g id="mapMarks" fill="#e26150" fill-opacity=".76" stroke="#b34538" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${MAP_MARKS[id]||''}</g>`;}
+  function resetGalleryMode(mode){if(galleryIndex[mode]!==undefined)galleryIndex[mode]=0;}
+  function resetPuzzle(mode){const board=puzzleState[mode];board.placed=new Set();board.done=false;board.pieces={};state.puzzleDragId=null;PUZZLES[mode].pieces.forEach(piece=>{board.pieces[piece.id]={x:0,y:0,homeX:0,homeY:0,placed:false,needsLayout:true};});}
   function galleryKeys(){return Object.keys(SECTIONS[state.mode].items)}
   function galleryId(){return galleryKeys()[galleryIndex[state.mode]]}
   function stopSpeech(){if(state.currentUtterance){state.currentUtterance.onend=null;state.currentUtterance.onerror=null;state.currentUtterance=null;}if('speechSynthesis' in window)speechSynthesis.cancel();state.lastSpeech='';}
-  function updateGallery(){if(!isGallery())return;const keys=galleryKeys(),i=galleryIndex[state.mode],id=keys[i];$('galleryCounter').textContent=`${i+1} / ${keys.length}`;$('galleryDots').innerHTML=keys.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');$('prevCard').disabled=i===0;$('nextCard').disabled=i===keys.length-1;$('mapMarks').innerHTML=MAP_MARKS[id]||'';$('mapOrientation').textContent=['kidneys','spine','triceps','glutes','calves'].includes(id)?'Detrás del cuerpo':'Vista frontal';$('mapSvg').setAttribute('aria-label','Ubicación aproximada de '+SECTIONS[state.mode].items[id].name);$('legendBadge').textContent='Toca la imagen para escuchar';$('eyebrow').textContent=SECTIONS[state.mode].title;$('partName').textContent='¿Qué es?';$('partDesc').textContent='Toca la ilustración para descubrirlo.';canvas.setAttribute('aria-label','Toca la ilustración para escuchar su nombre y función');state.selectedId=null;state.highlightType='selected';state.region='all';state.yaw=0;state.pitch=0;state.zoom=1;render();}
-  function changeGallery(delta){if(!isGallery())return;const next=clamp(galleryIndex[state.mode]+delta,0,galleryKeys().length-1);if(next===galleryIndex[state.mode])return;stopSpeech();galleryIndex[state.mode]=next;updateGallery();}
+  function updateGallery(){if(!isGallery())return;const keys=galleryKeys(),i=galleryIndex[state.mode],id=keys[i];$('galleryCounter').textContent=`${i+1} / ${keys.length}`;$('galleryDots').innerHTML=keys.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');$('prevCard').disabled=keys.length<2;$('nextCard').disabled=keys.length<2;renderMiniMap(state.mode,id);$('mapOrientation').textContent=['kidneys','spine','triceps','glutes','calves'].includes(id)?'Detrás del cuerpo':(state.mode==='teeth'?'Boca':'Vista frontal');$('mapSvg').setAttribute('aria-label','Ubicación aproximada de '+SECTIONS[state.mode].items[id].name);$('legendBadge').textContent='Toca la imagen para escuchar';$('eyebrow').textContent=SECTIONS[state.mode].title;$('partName').textContent='¿Qué es?';$('partDesc').textContent='Toca la ilustración para descubrirlo.';canvas.setAttribute('aria-label','Toca la ilustración para escuchar su nombre y función');state.selectedId=null;state.highlightType='selected';state.region='all';state.yaw=0;state.pitch=0;state.zoom=1;render();}
+  function changeGallery(delta){if(!isGallery())return;const keys=galleryKeys().length;if(!keys)return;stopSpeech();galleryIndex[state.mode]=(galleryIndex[state.mode]+delta+keys)%keys;updateGallery();}
   function detailedGallery(id){
     if(id==='heart'){
       shape(id,'M151 171 L149 149 Q149 133 166 133 Q183 133 186 148 L184 165 L176 167 L177 149 Q176 143 168 143 Q160 143 160 153 L161 172Z','#bb5353','#8b343c');
@@ -822,6 +878,52 @@
     for(let i=0;i<ids.length;i++){const id=ids[i],last=rows>1&&i===ids.length-1&&ids.length%cols===1,x=last?(w-cw)/2:gap+(i%cols)*(cw+gap),y=gap+Math.floor(i/cols)*(ch+gap);ctx.save();ctx.fillStyle=state.selectedId===id?(state.highlightType==='wrong'?'#fff0df':'#dff8ec'):'#ffffff';ctx.strokeStyle=state.selectedId===id?(state.highlightType==='wrong'?'#e99236':'#2fa98e'):'#d4e6ec';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,cw,ch,14);ctx.fill();ctx.stroke();ctx.restore();const scale=Math.min((cw-12)/240,(ch-12)/240);plateTransform={s:scale,fx:1,x:x+(cw-240*scale)/2,y:y+(ch-240*scale)/2,bounds:EXTRA_BOUNDS};galleryFilter=null;drawOwner=null;extraArt(mode,id);practiceCards.push({id,x,y,w:cw,h:ch});}
   }
 
+  function drawPuzzleBody(kind,rect){
+    const {x,y,w,h}=rect;
+    ctx.save();ctx.translate(x,y);ctx.scale(w/240,h/420);
+    ctx.fillStyle='#eef3f7';ctx.strokeStyle='#aac0ce';ctx.lineWidth=3;ctx.lineJoin='round';
+    ctx.beginPath();ctx.ellipse(120,50,34,38,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(92,92);ctx.quadraticCurveTo(120,74,148,92);ctx.lineTo(175,154);ctx.lineTo(163,248);ctx.lineTo(151,404);ctx.lineTo(132,404);ctx.lineTo(126,276);ctx.lineTo(114,276);ctx.lineTo(108,404);ctx.lineTo(89,404);ctx.lineTo(77,248);ctx.lineTo(65,154);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(78,104);ctx.lineTo(42,175);ctx.lineTo(32,254);ctx.moveTo(162,104);ctx.lineTo(198,175);ctx.lineTo(208,254);ctx.moveTo(44,252);ctx.lineTo(45,355);ctx.moveTo(196,252);ctx.lineTo(195,355);ctx.stroke();
+    if(kind==='bones'){ctx.strokeStyle='#d3dce3';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(120,90);ctx.lineTo(120,260);ctx.moveTo(86,126);ctx.quadraticCurveTo(120,112,154,126);ctx.moveTo(82,142);ctx.quadraticCurveTo(120,127,158,142);ctx.moveTo(120,260);ctx.lineTo(100,302);ctx.moveTo(120,260);ctx.lineTo(140,302);ctx.stroke();}
+    ctx.restore();
+  }
+
+  function drawPuzzleArt(source,id,rect){
+    const prev=plateTransform, prevFilter=galleryFilter, prevOwner=drawOwner;
+    ctx.save();ctx.beginPath();ctx.roundRect(rect.x,rect.y,rect.w,rect.h,16);ctx.clip();ctx.fillStyle='rgba(255,255,255,.96)';ctx.fillRect(rect.x,rect.y,rect.w,rect.h);
+    if(source==='muscles'){
+      const s=Math.min((rect.w-10)/240,(rect.h-10)/240);plateTransform={s,fx:1,x:rect.x+(rect.w-240*s)/2,y:rect.y+(rect.h-240*s)/2,bounds:EXTRA_BOUNDS};galleryFilter=null;drawOwner=null;extraArt('muscles',id);
+    }else{
+      const s=Math.min((rect.w-10)/240,(rect.h-10)/240);plateTransform={s,fx:1,x:rect.x+(rect.w-240*s)/2,y:rect.y+(rect.h-240*s)/2,bounds:GALLERY_BOUNDS[source][id]||[0,0,240,240]};galleryFilter=id;drawOwner=null;if(source==='organs')organPlate();else bonePlate();
+    }
+    ctx.restore();plateTransform=prev;galleryFilter=prevFilter;drawOwner=prevOwner;
+  }
+
+  function ensurePuzzleLayout(mode){
+    const board=puzzleState[mode], pieces=PUZZLES[mode].pieces;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const trayY=Math.max(h*0.67,h-185), cols=w<480?3:5, cardW=Math.min(118,(w-22-(cols-1)*8)/cols), cardH=110, gap=8;
+    pieces.forEach((piece,i)=>{const col=i%cols,row=Math.floor(i/cols), totalWidth=Math.min(cols,pieces.length)*cardW+(Math.min(cols,pieces.length)-1)*gap, startX=(w-totalWidth)/2, homeX=startX+col*(cardW+gap), homeY=trayY+row*(cardH+gap); const st=board.pieces[piece.id]; st.homeX=homeX; st.homeY=homeY; st.w=cardW; st.h=cardH; if(st.needsLayout&&!st.placed){st.x=homeX;st.y=homeY;} st.needsLayout=false;});
+  }
+
+  function puzzleBoardRect(){const w=canvas.clientWidth,h=canvas.clientHeight; const bw=Math.min(w-24,310), bh=Math.min(h*0.58,430); return {x:(w-bw)/2,y:50,w:bw,h:bh};}
+
+  function renderPuzzle(){
+    const mode=state.mode,cfg=PUZZLES[mode],board=puzzleState[mode]; ensurePuzzleLayout(mode); puzzleRects=[]; const rect=puzzleBoardRect();
+    drawPuzzleBody(cfg.source==='bones'?'bones':'body',rect);
+    ctx.save();ctx.font='700 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const piece of cfg.pieces){const [cx,cy,tw,th]=piece.target; const bx=rect.x+(cx/240)*rect.w - tw/2*rect.w/240, by=rect.y+(cy/420)*rect.h - th/2*rect.h/420, bw=tw*rect.w/240, bh=th*rect.h/420; const placed=board.pieces[piece.id].placed; ctx.fillStyle=placed?'rgba(80,206,166,.14)':'rgba(163,184,196,.16)'; ctx.strokeStyle=placed?'#42b494':'#b6c6d0'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,16); ctx.fill(); ctx.stroke(); if(placed){drawPuzzleArt(cfg.source,piece.id,{x:bx+4,y:by+4,w:bw-8,h:bh-8});} else {ctx.fillStyle='#6e8393'; ctx.fillText(piece.label,bx+bw/2,by+bh/2);} puzzleRects.push({id:piece.id,target:{x:bx,y:by,w:bw,h:bh,cx:bx+bw/2,cy:by+bh/2}});}
+    ctx.restore();
+    ctx.save();const trayTop=Math.max(canvas.clientHeight*0.64,canvas.clientHeight-195);ctx.fillStyle='rgba(255,255,255,.82)';ctx.strokeStyle='#d8e6ee';ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(8,trayTop-14,canvas.clientWidth-16,canvas.clientHeight-trayTop+6,24);ctx.fill();ctx.stroke();ctx.restore();
+    for(const piece of cfg.pieces){const st=board.pieces[piece.id]; if(st.placed) continue; ctx.save(); ctx.fillStyle='#fff'; ctx.strokeStyle=state.puzzleDragId===piece.id?'#2fa98e':'#d6e4ee'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(st.x,st.y,st.w,st.h,18); ctx.fill(); ctx.stroke(); ctx.restore(); drawPuzzleArt(cfg.source,piece.id,{x:st.x+6,y:st.y+6,w:st.w-12,h:st.h-32}); ctx.fillStyle='#3c5d74'; ctx.font='800 12px system-ui'; ctx.textAlign='center'; ctx.fillText(piece.label,st.x+st.w/2,st.y+st.h-12);}
+  }
+
+  function puzzlePieceAt(x,y){const cfg=PUZZLES[state.mode], board=puzzleState[state.mode]; for(let i=cfg.pieces.length-1;i>=0;i--){const piece=cfg.pieces[i],st=board.pieces[piece.id]; if(st.placed) continue; if(x>=st.x&&x<=st.x+st.w&&y>=st.y&&y<=st.y+st.h) return piece.id;} return null;}
+  function puzzlePointerDown(clientX,clientY){const r=canvas.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top,id=puzzlePieceAt(x,y); if(!id) return false; const st=puzzleState[state.mode].pieces[id]; state.puzzleDragId=id; st.dragDX=x-st.x; st.dragDY=y-st.y; return true;}
+  function puzzlePointerMove(clientX,clientY){if(!state.puzzleDragId) return false; const r=canvas.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top,st=puzzleState[state.mode].pieces[state.puzzleDragId]; st.x=x-st.dragDX; st.y=y-st.dragDY; render(); return true;}
+  function puzzlePointerUp(){const id=state.puzzleDragId; if(!id) return false; const mode=state.mode,board=puzzleState[mode],cfg=PUZZLES[mode],st=board.pieces[id],slot=puzzleRects.find(p=>p.id===id)?.target; if(slot){const cx=st.x+st.w/2, cy=st.y+st.h/2, d=Math.hypot(cx-slot.cx,cy-slot.cy); if(d<Math.max(42,Math.min(slot.w,slot.h)*.6)){st.placed=true;board.placed.add(id);st.x=slot.x;st.y=slot.y;const item=(SECTIONS[cfg.source].items[id]||{name:cfg.pieces.find(p=>p.id===id).label, desc:'Muy bien.'}); speak(`${item.name}. ${item.desc}`); if(board.placed.size===cfg.pieces.length&&!board.done){board.done=true;$('eyebrow').textContent='¡Muy bien!';$('partName').textContent='¡Puzzle completado!';$('partDesc').textContent='Terminaste esta actividad. Puedes volver al menú y jugar otra vez.';speak('¡Muy bien! Completaste la actividad.');}} else {st.x=st.homeX;st.y=st.homeY;}} state.puzzleDragId=null; updateProgress(); render(); return true;}
+
   function renderModel(mode){
     if(EXTRA_MODES.includes(mode)){renderExtraPractice(mode);return;}
     state.renderShapes=[];
@@ -840,7 +942,7 @@
     setupInternalCanvasMetrics();
     drawGround();
     const modeToRender = state.mode === 'practice' ? currentPracticeCategoryForView() : state.mode;
-    if(isGallery())renderGallery();else renderModel(modeToRender);
+    if(isPuzzle())renderPuzzle(); else if(isGallery())renderGallery(); else renderModel(modeToRender);
   }
 
   function setupInternalCanvasMetrics(){
@@ -869,6 +971,7 @@
   }
 
   function pickAt(clientX,clientY){
+    if(isPuzzle()) return;
     if(state.mode==='practice'&&EXTRA_MODES.includes(currentPracticeCategoryForView())){const r=canvas.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top;const card=practiceCards.find(c=>x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h);if(card)onPartChosen(card.id);return;}
     if(!plateTransform)return;
     if(isGallery()){revealPart(galleryId());return;}
@@ -880,25 +983,41 @@
   }
   function setMode(mode){
     window.clearTimeout(state.questionDelayHandle); stopSpeech();
-    state.mode = mode; document.body.classList.toggle('home-mode',mode==='home');$('homeScreen').classList.toggle('hidden',mode!=='home');$('voicePanel').classList.add('hidden');if(mode==='home'){state.currentQuestionId=null;state.practiceLocked=false;document.body.classList.remove('practice-mode','gallery-mode');return;} $('sectionName').textContent=mode==='practice'?'Practicar':SECTIONS[mode].title;state.region='all'; $('hintBtn').textContent='💡 Ayuda'; document.body.classList.toggle("practice-mode",mode==="practice");
+    state.mode = mode; document.body.classList.toggle('home-mode',mode==='home');$('homeScreen').classList.toggle('hidden',mode!=='home');$('voicePanel').classList.add('hidden');
+    if(mode==='home'){state.currentQuestionId=null;state.practiceLocked=false;document.body.classList.remove('practice-mode','gallery-mode','puzzle-mode');return;}
+    if(isGallery()) resetGalleryMode(mode);
+    if(isPuzzle()) resetPuzzle(mode);
+    $('sectionName').textContent=mode==='practice'?'Practicar':(isPuzzle()?PUZZLES[mode].title:SECTIONS[mode].title);state.region='all'; $('hintBtn').textContent='💡 Ayuda'; document.body.classList.toggle("practice-mode",mode==="practice"); document.body.classList.toggle('puzzle-mode',isPuzzle());
     state.selectedId = null;
     state.highlightType = 'selected';
     state.practiceLocked = false;
     state.currentQuestionId = null;
     document.querySelectorAll('.tab').forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.mode === mode)));
     $('practiceFilter').classList.toggle('hidden',mode!=='practice');$('topicBlock').classList.toggle('hidden', mode !== 'practice');
-    $('partList').classList.toggle('hidden', mode === 'practice');
+    $('partList').classList.toggle('hidden', mode === 'practice' || isPuzzle());
     updateSectionUI();
     if(mode === 'practice') startPractice();
-    else if(!isGallery())speakSectionIntro();
+    else speakSectionIntro();
     render();
   }
 
   function updateSectionUI(){
     const renderMode = state.mode === 'practice' ? currentPracticeCategoryForView() : state.mode;
-    const section = SECTIONS[renderMode];
-    $('regionRow').classList.remove('extra-practice');const gallery=isGallery();document.body.classList.toggle('gallery-mode',gallery);$('miniMap').classList.toggle('hidden',!gallery);$('galleryNav').classList.toggle('hidden',!gallery);
+    const section = isPuzzle() ? null : SECTIONS[renderMode];
+    $('regionRow').classList.remove('extra-practice');const gallery=isGallery();document.body.classList.toggle('gallery-mode',gallery);document.body.classList.toggle('puzzle-mode',isPuzzle());$('miniMap').classList.toggle('hidden',!gallery);$('galleryNav').classList.toggle('hidden',!gallery);
     canvas.setAttribute('aria-label','Lámina táctil del cuerpo humano');
+    if(isPuzzle()){
+      const cfg=PUZZLES[state.mode];
+      $('regionRow').innerHTML='';
+      $('stageTitle').textContent = `${cfg.title} • Arrastra y suelta`;
+      $('stageHelper').textContent = cfg.prompt;
+      $('legendBadge').textContent = 'Arrastra las piezas de abajo hacia su lugar.';
+      $('eyebrow').textContent = 'Actividad para armar';
+      $('partName').textContent = cfg.title;
+      $('partDesc').textContent = cfg.prompt;
+      updateProgress();
+      return;
+    }
     if(gallery){$('stageTitle').textContent=section.title;updateGallery();updateProgress();return;}
     $('stageTitle').textContent = `${section.title} • Lámina interactiva`;
     $('stageHelper').textContent = state.mode === 'practice' ? 'Toca la respuesta correcta.' : section.helper;
@@ -1026,6 +1145,7 @@
   }
 
   function updateProgress(){
+    if(isPuzzle()){const total=PUZZLES[state.mode].pieces.length, done=puzzleState[state.mode].placed.size; $('progressLabel').textContent='Piezas colocadas'; $('progressCount').textContent=`${done} / ${total}`; $('progressBar').style.width=`${done/total*100}%`; return;}
     if(state.mode === 'practice'){
       const total = state.practiceDeck.length || 0;
       $('progressLabel').textContent = 'Pregunta';
@@ -1120,8 +1240,10 @@
   }
 
   function speakSectionIntro(){
+    if(isPuzzle()){const cfg=PUZZLES[state.mode]; speak(`${cfg.title}. ${cfg.prompt}`); return;}
     const section = SECTIONS[state.mode];
-    speak(`${section.title}. Toca una parte del modelo para escuchar su nombre y su función.`);
+    if(isGallery()) speak(`${section.title}. Toca la imagen para escuchar su nombre y su función.`);
+    else speak(`${section.title}. Toca una parte del modelo para escuchar su nombre y su función.`);
   }
 
   function bestVoice(){
@@ -1148,7 +1270,7 @@
   function sortVoices(list){ return [...list].sort((a,b)=>voiceScore(b)-voiceScore(a) || a.name.localeCompare(b.name)); }
 
   function populateVoices(){
-    const select = $('voiceSelect');
+    const select = $('voiceSelect'); if(!select) return;
     const available = sortVoices(speechSynthesis.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang || '')));
     state.voices = available;
     select.innerHTML = '<option value="">Automática (la más natural disponible)</option>';
@@ -1189,6 +1311,7 @@
   }
 
   function updateSoundUI(){
+    if(!$('soundBtn')) return;
     $('soundBtn').textContent = state.muted ? '🔇' : '🔊';
     $('soundBtn').setAttribute('aria-label', state.muted ? 'Activar voz' : 'Desactivar voz');
   }
@@ -1198,22 +1321,23 @@
     $('homeBtn').onclick=()=>setMode('home');
     for(const m of LEARN_MODES){const o=document.createElement('option');o.value=m;o.textContent=SECTIONS[m].title;$('practiceFilter').appendChild(o);} $('practiceFilter').onchange=e=>{stopSpeech();state.practiceTopic=e.target.value;startPractice();};
     $('prevCard').onclick=()=>changeGallery(-1);$('nextCard').onclick=()=>changeGallery(1);canvas.addEventListener('keydown',e=>{if(!isGallery())return;if(e.key==='ArrowRight'){e.preventDefault();changeGallery(1)}else if(e.key==='ArrowLeft'){e.preventDefault();changeGallery(-1)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();revealPart(galleryId())}});
-    $('settingsBtn').addEventListener('click', () => $('voicePanel').classList.toggle('hidden'));
-    $('closeVoiceBtn').addEventListener('click', () => $('voicePanel').classList.add('hidden'));
-    $('testVoiceBtn').addEventListener('click', () => speak('Hola. Soy la voz del juego. Toca una parte del cuerpo y te diré su nombre y para qué sirve.'));
-    $('voiceSelect').addEventListener('change', e => {
+    if($('settingsBtn')) $('settingsBtn').addEventListener('click', () => $('voicePanel').classList.toggle('hidden'));
+    if($('closeVoiceBtn')) $('closeVoiceBtn').addEventListener('click', () => $('voicePanel').classList.add('hidden'));
+    if($('testVoiceBtn')) $('testVoiceBtn').addEventListener('click', () => speak('Hola. Soy la voz del juego. Toca una parte del cuerpo y te diré su nombre y para qué sirve.'));
+    if($('voiceSelect')) $('voiceSelect').addEventListener('change', e => {
       state.voiceManual = e.target.value;
       localStorage.setItem('body_voice_id', state.voiceManual);
       populateVoices();
     });
-    $('soundBtn').addEventListener('click', () => {
+    if($('soundBtn')) $('soundBtn').addEventListener('click', () => {
       state.muted = !state.muted;
       updateSoundUI();
       if(state.muted && 'speechSynthesis' in window) speechSynthesis.cancel();
       else speak('Voz activada.');
     });
-    $('repeatBtn').addEventListener('click', () => !state.practiceLocked && speak(state.lastSpeech || 'Toca una parte del cuerpo para escucharla.'));
+    $('repeatBtn').addEventListener('click', () => { if(isPuzzle()){ speak(PUZZLES[state.mode].prompt); return; } !state.practiceLocked && speak(state.lastSpeech || 'Toca una parte del cuerpo para escucharla.'); });
     $('hintBtn').addEventListener('click', () => {
+      if(isPuzzle()){ resetPuzzle(state.mode); updateSectionUI(); render(); speak('Empecemos de nuevo. Arrastra cada pieza a su lugar.'); return; }
       if(state.mode === 'practice' && !state.currentQuestionId){startPractice();return;}
       if(state.mode === 'practice' && state.practiceLocked)return;
       if(state.mode === 'practice' && state.currentQuestionId){
@@ -1257,6 +1381,12 @@
   function bindCanvasGestures(){
     canvas.addEventListener('pointerdown', e => {
       canvas.setPointerCapture(e.pointerId);
+      if(isPuzzle()){
+        state.pointerMap.set(e.pointerId, {x:e.clientX, y:e.clientY});
+        puzzlePointerDown(e.clientX,e.clientY);
+        e.preventDefault();
+        return;
+      }
       state.pointerMap.set(e.pointerId, {x:e.clientX, y:e.clientY});
       if(state.pointerMap.size === 1){
         state.pointerStart = {x:e.clientX, y:e.clientY};
@@ -1272,6 +1402,7 @@
       if(!state.pointerMap.has(e.pointerId)) return;
       const prev = state.pointerMap.get(e.pointerId);
       state.pointerMap.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if(isPuzzle()){ puzzlePointerMove(e.clientX,e.clientY); e.preventDefault(); return; }
       if(state.pointerMap.size >= 2){
         const pts = [...state.pointerMap.values()];
         const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -1299,6 +1430,7 @@
       const hadOne = state.pointerMap.size === 1;
       const point = state.pointerMap.get(e.pointerId);
       state.pointerMap.delete(e.pointerId);
+      if(isPuzzle()){ puzzlePointerUp(); e.preventDefault(); return; }
       if(state.pointerMap.size < 2) state.pinchDistance = 0;
       if(e.type==='pointerup' && hadOne && point){if(isGallery() && state.moved && !state.didPinch && state.pointerStart){const dx=point.x-state.pointerStart.x,dy=point.y-state.pointerStart.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)changeGallery(dx<0?1:-1);}else if(!state.moved)pickAt(point.x,point.y);}
       state.pointerStart = null;
@@ -1324,6 +1456,7 @@
   }
 
   function initVoices(){
+    if(!$('voiceStatus')) return;
     if(!('speechSynthesis' in window)){
       $('voiceStatus').textContent = 'Este navegador no expone voces de síntesis.';
       return;
