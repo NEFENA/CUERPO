@@ -160,6 +160,9 @@
     @media (prefers-reduced-motion:reduce){
       *{animation:none !important;transition:none !important}
     }
+
+    html,body{width:100%;max-width:100%;overflow-x:hidden}main,.layout,.stage,.info,.topbar,.titles{min-width:0}.layout{grid-template-columns:minmax(0,1fr) minmax(0,370px)}.region-row{max-width:100%;min-width:0}.legend-badge{position:static;max-width:none;border:0;border-radius:0;text-align:center;background:#f8fcfd;padding:7px;font-size:11px}.viewer-wrap{background:#fff}.stage-header .helper{display:none}.top-actions{flex:none}.topbar .titles{flex:1}.tab{min-width:0;overflow-wrap:anywhere}.viewer-wrap canvas{min-height:0}.view-tools{bottom:8px}.region-btn{font-size:12px}.stage-title{letter-spacing:.6px}
+    @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.topbar .titles h1{font-size:18px}.titles p{display:none}.tab{font-size:10px;padding:7px 1px}.tab span{font-size:19px}.viewer-wrap{min-height:0}canvas{height:clamp(310px,55dvh,620px)}.stage-header{margin-bottom:5px}.region-row{gap:5px}.region-btn{padding:7px 9px}.info.card{min-width:0}.practice-mode .info{order:-1}.practice-mode canvas{height:clamp(250px,44dvh,540px)}}
   </style>
 </head>
 <body>
@@ -201,20 +204,20 @@
   <div class="layout">
     <section class="stage" aria-label="Modelo del cuerpo humano">
       <div class="stage-header">
-        <div class="stage-title" id="stageTitle">Vista 3D interactiva</div>
+        <div class="stage-title" id="stageTitle">Lámina interactiva</div>
         <div class="helper" id="stageHelper">Arrastra para girar • Pellizca sobre el modelo para acercar</div>
       </div>
       <div class="region-row" id="regionRow" aria-label="Regiones"></div>
       <div class="viewer-wrap" id="viewerWrap">
         <div class="legend-badge" id="legendBadge">Toca una parte del modelo para escuchar su nombre y su función.</div>
-        <canvas id="scene" width="900" height="900" aria-label="Modelo táctil del cuerpo humano"></canvas>
+        <canvas id="scene" width="900" height="900" aria-label="Lámina táctil del cuerpo humano"></canvas>
         <div class="view-tools">
           <button class="tool-btn" id="zoomInBtn" aria-label="Acercar">＋</button>
           <button class="tool-btn" id="zoomOutBtn" aria-label="Alejar">－</button>
           <button class="tool-btn" id="resetViewBtn" aria-label="Reiniciar vista">↺</button>
         </div>
       </div>
-      <div class="install-note" id="installNote">
+      <div class="install-note hidden" id="installNote">
         Para Android en modo app instalada: usa este HTML junto con <strong>manifest.webmanifest</strong> y <strong>sw.js</strong>. El icono apunta a <strong>icono.jpg</strong> de tu repositorio.
       </div>
     </section>
@@ -256,7 +259,7 @@
     </aside>
   </div>
 
-  <div class="footer-note">Consejo: el giro horizontal ya está corregido. Si arrastras hacia la derecha, el modelo gira hacia la derecha.</div>
+  <div class="footer-note hidden">Consejo: el giro horizontal ya está corregido. Si arrastras hacia la derecha, el modelo gira hacia la derecha.</div>
 </main>
 
 <script>
@@ -480,148 +483,139 @@
     ctx.save();
     ctx.fillStyle = backgroundGradient();
     ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
-    for(let i=0;i<5;i++){
-      ctx.strokeStyle = `rgba(58,100,136,${0.06 - i*0.008})`;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      const y = canvas.clientHeight - 80 - i*34;
-      ctx.ellipse(canvas.clientWidth/2, y, 210 + i*26, 36 + i*5, 0, 0, Math.PI*2);
-      ctx.stroke();
-    }
     ctx.restore();
   }
 
-  function drawEllipseShape(obj, emphasis=0){
-    const {screen,color,id,angle=0} = obj;
-    ctx.save();
-    ctx.translate(screen.x,screen.y);
-    ctx.rotate(angle + state.yaw * 0.12);
-    ctx.beginPath();
-    ctx.ellipse(0,0,screen.rx,screen.ry,0,0,Math.PI*2);
-    const grad = ctx.createRadialGradient(-screen.rx*.35,-screen.ry*.45,screen.rx*.2,0,0,screen.rx*1.2);
-    const base = color;
-    grad.addColorStop(0, tint(base, .24));
-    grad.addColorStop(.58, base);
-    grad.addColorStop(1, tint(base,-.2));
-    ctx.fillStyle = grad;
-    ctx.shadowColor = 'rgba(37,61,84,.12)';
-    ctx.shadowBlur = 12;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = emphasis === 1 ? '#0cb39f' : emphasis === 2 ? '#ff9d2f' : 'rgba(74,99,116,.17)';
-    ctx.lineWidth = emphasis ? 4 : 1.2;
-    ctx.stroke();
-    if(emphasis){
-      ctx.strokeStyle = emphasis === 1 ? 'rgba(11,179,159,.35)' : 'rgba(255,157,47,.35)';
-      ctx.lineWidth = 8;
-      ctx.stroke();
-    }
-    ctx.restore();
-    state.renderShapes.push({ id, x:screen.x, y:screen.y, rx:screen.rx, ry:screen.ry, depth:screen.depth });
+  // Anatomical illustration plates. Vector contours, shaded layers and precise hit regions.
+  const PLATE_BOUNDS={body:{all:[0,0,320,650],head:[89,0,142,178],torso:[52,132,216,230],hands:[0,230,320,130],legs:[65,310,190,340]},organs:{all:[45,0,230,420],head:[91,0,138,125],chest:[65,110,190,145],digest:[64,226,192,168],urinary:[78,225,164,180]},hands:{all:[0,0,320,420],fingers:[5,0,310,280],thumb:[0,140,155,210],palm:[55,170,205,250]},bones:{all:[0,0,320,650],head:[89,0,142,170],torso:[58,130,204,222],arms:[0,145,320,215],legs:[66,315,188,335]}};
+  let plateTransform=null;
+  const P=(d)=>new Path2D(d);
+  function shape(id,d,color,stroke='#77584a',depth=0,detail=false){
+    const path=P(d), t=plateTransform;
+    const offset= Math.sin(state.yaw)*depth*t.s;
+    ctx.save();ctx.translate(t.x+offset,t.y);ctx.scale(t.s*t.fx,t.s);ctx.lineJoin='round';ctx.lineCap='round';
+    if(color){const grad=ctx.createLinearGradient(35,20,285,300);grad.addColorStop(0,tint(color,.20));grad.addColorStop(.48,color);grad.addColorStop(1,tint(color,-.13));ctx.fillStyle=grad;ctx.fill(path);}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=detail?1.35:1.4;ctx.stroke(path);}
+    if(id===state.selectedId&&id){ctx.strokeStyle=state.highlightType==='wrong'?'#f39c36':'#00a998';ctx.lineWidth=3.5;ctx.stroke(path);}
+    ctx.restore();if(id)state.renderShapes.push({id,path,offset,strokeOnly:!color,hitWidth:12});
   }
-
+  function line(d,color='#a16f61',depth=0){shape(null,d,null,color,depth,true)}
+  const skin='#e9b796',skinShadow='#d69a7a',hairColor='#513727',bone='#f5e8cd',boneEdge='#ae9472';
+  const mirror=(d)=>{ /* explicit symmetric outlines are supplied below */ return d; };
+  function bodyPlate(ghost=false){
+    const sk=ghost?'#e0e8e8':skin, edge=ghost?'#a9b8bb':'#ac795f';
+    // Continuous limbs and trunk, not separated primitives.
+    shape('legs','M101 323 Q91 368 99 415 L104 472 Q96 517 105 577 L103 605 Q91 620 79 630 Q73 640 87 643 L127 643 Q138 640 135 627 L132 602 Q140 554 141 507 L145 463 Q152 401 159 365 L160 328Z',sk,edge,-3);
+    shape('legs','M219 323 Q229 368 221 415 L216 472 Q224 517 215 577 L217 605 Q229 620 241 630 Q247 640 233 643 L193 643 Q182 640 185 627 L188 602 Q180 554 179 507 L175 463 Q168 401 161 365 L160 328Z',sk,edge,-3);
+    shape('arms','M111 149 Q82 142 68 160 Q54 180 49 220 L35 274 L28 305 L49 313 Q61 285 71 252 L85 211 Q99 197 113 189Z',sk,edge,-2);
+    shape('arms','M209 149 Q238 142 252 160 Q266 180 271 220 L285 274 L292 305 L271 313 Q259 285 249 252 L235 211 Q221 197 207 189Z',sk,edge,-2);
+    shape('hands','M28 296 Q21 309 18 326 L12 342 Q11 349 16 350 L26 338 L21 361 Q20 368 25 368 L31 348 L29 371 Q31 378 36 373 L40 351 L40 370 Q44 375 48 369 L49 344 L52 360 Q58 363 59 357 L56 325 Q55 310 49 303Z',sk,edge,3);
+    shape('hands','M292 296 Q299 309 302 326 L308 342 Q309 349 304 350 L294 338 L299 361 Q300 368 295 368 L289 348 L291 371 Q289 378 284 373 L280 351 L280 370 Q276 375 272 369 L271 344 L268 360 Q262 363 261 357 L264 325 Q265 310 271 303Z',sk,edge,3);
+    shape('neck','M139 111 L138 139 Q132 146 117 151 L120 170 L200 170 L203 151 Q188 146 182 139 L181 111Z',sk,edge,0);
+    shape('chest','M116 149 Q138 147 160 160 Q182 147 204 149 Q224 154 235 179 L219 206 Q211 225 213 245 L107 245 Q109 225 101 206 L85 179 Q96 154 116 149Z',ghost?'#e6eded':'#79b6cb',ghost?edge:'#527f92',1);
+    shape('belly','M107 239 Q160 247 213 239 Q212 272 222 299 L217 321 Q190 330 160 328 Q130 330 103 321 L98 299 Q108 272 107 239Z',ghost?'#e6eded':'#87c1d3',ghost?edge:'#527f92',2);
+    shape('hips','M103 307 Q160 319 217 307 L225 352 L214 386 L168 380 L160 352 L152 380 L106 386 L95 352Z',ghost?'#dce6e6':'#536f88',ghost?edge:'#354f66',3);
+    // Anatomical features with invisible, precise touch areas over continuous contours.
+    shape('head','M112 49 Q114 16 160 13 Q206 16 208 49 L207 80 Q205 110 185 126 Q160 141 135 126 Q115 110 113 80Z',sk,edge,1);
+    shape('ears','M113 65 Q100 57 101 78 Q102 94 116 95 L119 81Z M207 65 Q220 57 219 78 Q218 94 204 95 L201 81Z',sk,edge,2);
+    if(!ghost){
+      shape('hair','M110 67 Q100 36 120 17 Q137 1 162 6 Q192 2 207 24 Q220 39 211 66 L202 51 Q191 47 185 29 Q163 51 130 49 L117 69Z',hairColor,'#443025',5);
+      line('M121 35 Q141 13 163 16 M135 41 Q162 31 177 18 M180 17 Q198 28 203 43','#80604a',6);
+      line('M123 66 Q134 60 146 65 M174 65 Q186 60 197 66','#79513e',6);
+      shape('eyes','M121 73 Q135 64 147 73 Q135 82 121 73Z M173 73 Q185 64 199 73 Q185 82 173 73Z','#fff9f2','#765647',8);
+      shape('eyes','M130 72 A4.4 5 0 1 0 139 72 A4.4 5 0 1 0 130 72 M181 72 A4.4 5 0 1 0 190 72 A4.4 5 0 1 0 181 72','#4c3a2d',null,9);
+      shape('nose','M157 73 Q155 83 151 91 Q160 96 169 91 Q164 86 163 73Z','#e6af90','#ba8269',10);
+      shape('mouth','M145 105 Q153 101 160 104 Q167 101 175 105 Q160 117 145 105Z','#b96e69','#a3635a',9);
+      line('M145 105 Q160 109 175 105','#855047',10);
+      line('M106 75 Q111 69 114 84 M214 75 Q209 69 206 84','#b87e66',5);
+      line('M115 229 Q133 240 160 240 Q187 240 205 229 M160 164 L160 181','#6194a8',5);
+      line('M104 317 Q160 329 216 317 M160 326 L160 350','#38546b',5);
+      line('M102 473 Q114 481 133 476 M187 476 Q206 481 218 473 M105 600 Q118 605 133 600 M187 600 Q202 605 215 600','#b77f66',3);
+      line('M82 222 Q76 239 68 252 M238 222 Q244 239 252 252','#bb826a',2);
+      // touch targets rendered with faint transparent color, preserving the illustration.
+      const hit=(id,d)=>shape(id,d,null,null,5);
+      hit('shoulders','M84 158 Q96 145 116 150 L109 182 L87 191Z M236 158 Q224 145 204 150 L211 182 L233 191Z');
+      hit('elbows','M56 224 Q68 214 80 227 L69 250 L50 245Z M264 224 Q252 214 240 227 L251 250 L270 245Z');
+      hit('fingers','M13 338 L26 329 L57 337 L59 375 L12 375Z M307 338 L294 329 L263 337 L261 375 L308 375Z');
+      hit('knees','M101 458 Q121 448 143 460 L138 489 L103 490Z M219 458 Q199 448 177 460 L182 489 L217 490Z');
+      hit('ankles','M103 580 L135 580 L136 610 L103 610Z M217 580 L185 580 L184 610 L217 610Z');
+      hit('feet','M103 610 L135 610 L139 643 L77 645 L76 631Z M217 610 L185 610 L181 643 L243 645 L244 631Z');
+    }
+  }
+  function organPlate(){
+    // Torso silhouette provides location; each organ uses its own contour.
+    shape(null,'M113 43 Q113 6 160 6 Q207 6 207 43 L204 77 Q199 100 182 109 L183 126 Q214 133 237 149 L251 203 L229 259 L222 337 Q225 370 204 402 L116 402 Q95 370 98 337 L91 259 L69 203 L83 149 Q106 133 137 126 L138 109 Q121 100 116 77Z','#e8e4dc','#b4b8b5',-10);
+    shape('brain','M160 19 Q148 9 137 19 Q124 17 122 31 Q111 38 119 51 Q112 66 125 72 Q126 88 143 86 Q154 96 160 87 Q166 96 177 86 Q194 88 195 72 Q208 66 201 51 Q209 38 198 31 Q196 17 183 19 Q172 9 160 19Z','#d78da0','#9e6174',3);
+    line('M160 22 L160 85 M133 24 Q144 33 136 42 Q127 49 139 56 Q146 65 136 75 M151 22 Q142 38 153 48 Q145 62 153 77 M187 24 Q176 33 184 42 Q193 49 181 56 Q174 65 184 75 M169 22 Q178 38 167 48 Q175 62 167 77','#a65e75',4);
+    shape('trachea','M151 105 L169 105 L169 154 L192 175 L184 185 L160 166 L136 185 L128 175 L151 154Z','#c7b7a3','#8a7d70',0);
+    for(let y=110;y<155;y+=7)line(`M152 ${y} Q160 ${y+3} 168 ${y}`,'#958777');
+    shape('lungs','M146 144 Q126 131 112 155 Q93 183 88 220 Q84 241 100 245 Q126 251 144 233 Q153 221 152 201 L151 161Z M174 144 Q194 131 208 155 Q227 183 232 220 Q236 241 220 245 Q194 251 178 233 Q166 223 170 204 L169 161Z','#dd929b','#a65b68',3);
+    line('M145 163 Q125 181 114 211 M134 184 L106 184 M175 163 Q195 181 206 211 M186 184 L214 184 M94 225 Q125 216 148 222 M172 222 Q195 215 226 224','#b76575',4);
+    // Aorta and pulmonary vessels are part of the heart target.
+    shape('heart','M157 173 L157 152 Q158 141 170 143 Q182 145 183 156 L178 173 L169 180Z','#c34c50','#9a3b48',6);
+    shape('heart','M174 168 Q189 159 201 173 Q213 191 193 212 Q178 230 173 237 Q153 222 145 201 Q136 182 149 170 Q160 160 174 168Z','#bf4352','#923142',9);
+    line('M175 173 Q181 192 173 215 M155 177 Q162 189 155 200 M183 196 L194 187','#e68d83',10);
+    // Kidneys lie behind the digestive organs; separate urinary view keeps them visible.
+    shape('kidneys','M113 262 Q93 245 85 265 Q76 289 90 311 Q102 324 112 309 Q119 299 108 291 Q101 283 114 276Z M207 262 Q227 245 235 265 Q244 289 230 311 Q218 324 208 309 Q201 299 212 291 Q219 283 206 276Z','#a65c55','#794340',-1);
+    line('M105 289 Q120 307 139 355 M215 289 Q200 307 181 355','#c59e6a',0);
+    if(state.region!=='urinary'){
+      shape('liver','M90 243 Q113 228 153 231 Q183 232 188 248 Q165 272 138 282 Q107 288 87 275 Q79 262 90 243Z','#8e493e','#713b34',6);
+      line('M147 234 Q148 252 138 278','#b8745f',7);
+      shape('stomach','M188 232 Q188 219 198 222 L199 248 Q219 252 222 271 Q226 292 207 306 Q188 320 171 302 Q162 287 176 279 Q196 270 188 232Z','#dcad8c','#a87761',8);
+      line('M196 255 Q210 266 208 281 Q203 294 187 297','#bf8b70',9);
+      shape('smallIntestine','M114 307 Q130 298 148 306 Q165 299 185 307 Q206 309 209 329 Q209 353 192 367 Q170 382 145 372 Q119 375 108 353 Q98 333 114 307Z','#e4ae91','#aa7761',3);
+      for(let i=0;i<5;i++){let y=312+i*11;line(`M115 ${y} Q129 ${y-8} 140 ${y} T165 ${y} T192 ${y} Q204 ${y+4} 193 ${y+10}`,'#b77964',4);}
+      // Broad hollow colon contour avoids covering the small intestine.
+      shape('largeIntestine','M102 294 Q160 287 217 294 Q230 301 229 316 L227 352 Q224 369 211 378 L189 388 L176 381 L189 368 Q209 359 210 347 L211 313 Q160 306 110 313 L110 348 Q111 361 125 365 L126 380 Q92 373 92 348 L91 315 Q90 302 102 294Z','#be8973','#8d5e50',8);
+      for(let x=110;x<215;x+=14)line(`M${x} 295 l1 14`,'#996c5b',9);
+      for(let y=318;y<360;y+=11)line(`M92 ${y} l17 2 M211 ${y} l16 1`,'#996c5b',9);
+    }
+    shape('bladder','M144 365 Q160 353 176 365 Q188 379 179 394 Q171 407 160 407 Q149 407 141 394 Q132 379 144 365Z','#d8ba79','#a78a51',10);
+  }
+  function handPlate(){
+    const e='#a87960';
+    shape('wrist','M108 331 Q112 357 108 414 L211 414 Q207 360 214 331Z',skin,e,0);
+    shape('palm','M95 200 Q108 175 130 184 Q161 177 188 187 Q215 179 233 205 Q247 238 237 277 Q225 310 214 345 Q165 360 109 344 Q100 317 88 286 Q79 253 95 200Z',skin,e,2);
+    shape('thumb','M100 245 Q75 214 54 191 Q39 175 27 187 Q16 201 30 223 L66 280 Q82 304 101 296 Q117 282 100 245Z',skin,e,4);
+    shape('index','M99 214 Q89 165 86 115 L81 67 Q80 43 96 40 Q113 38 117 62 L128 185 L130 217Z',skin,e,4);
+    shape('middle','M131 209 L132 36 Q132 12 150 11 Q167 11 169 34 L170 211Z',skin,e,4);
+    shape('ring','M174 210 L181 53 Q183 31 199 34 Q215 36 213 59 L205 216Z',skin,e,4);
+    shape('little','M208 219 L232 99 Q237 78 251 83 Q265 88 260 109 L244 225Z',skin,e,4);
+    shape('nails','M90 58 Q97 48 106 58 L110 79 Q102 85 93 80Z M141 30 Q150 20 160 30 L160 53 Q150 59 141 53Z M189 51 Q198 43 205 53 L204 74 Q196 80 188 74Z M239 100 Q248 92 255 102 L251 121 Q243 126 236 120Z M31 194 Q41 189 48 200 L56 212 Q48 220 39 215Z','#fae4d9','#c39986',7);
+    line('M92 110 Q104 115 120 111 M99 151 Q112 156 124 151 M134 86 Q151 91 169 86 M133 137 Q150 142 169 137 M180 102 Q195 108 211 102 M178 151 Q192 157 208 151 M228 145 Q240 151 254 146 M220 180 Q233 185 249 180 M43 233 Q55 233 66 225 M108 235 Q142 217 175 237 Q202 254 223 242 M100 258 Q130 269 145 303 M134 323 Q167 296 208 285 M111 360 Q160 371 210 360','#bd886e',6);
+  }
+  function bonePlate(){
+    const b=(id,d)=>shape(id,d,bone,boneEdge,0);
+    // spine first, then ribcage and pelvis.
+    b('spine','M151 116 Q143 140 151 168 L151 313 Q150 333 160 349 Q170 333 169 313 L169 168 Q177 140 169 116Z');
+    for(let y=132;y<327;y+=11)line(`M151 ${y} Q160 ${y+4} 169 ${y}`,'#b29d80',1);
+    b('skull','M114 51 Q114 12 160 10 Q206 12 206 51 L204 76 Q201 87 189 91 L185 109 L135 109 L131 91 Q119 87 116 76Z');
+    shape('skull','M126 65 Q137 57 148 67 L146 80 Q135 87 126 77Z M194 65 Q183 57 172 67 L174 80 Q185 87 194 77Z','#66574c','#66574c',3);
+    shape('skull','M160 78 L151 94 Q160 98 169 94Z','#66574c',null,3);
+    b('jaw','M130 99 L138 108 L141 120 Q160 132 179 120 L182 108 L190 99 L188 122 Q179 141 160 145 Q141 141 132 122Z');
+    line('M143 113 L177 113 M149 110 L149 120 M156 110 L156 121 M164 110 L164 121 M171 110 L171 120','#ac987c',3);
+    b('clavicle','M158 153 Q143 142 123 146 L87 154 Q82 157 84 162 Q92 168 115 158 Q139 150 156 163Z M162 153 Q177 142 197 146 L233 154 Q238 157 236 162 Q228 168 205 158 Q181 150 164 163Z');
+    for(let i=0;i<10;i++){const y=161+i*10,outer= i<7? 96-i*1.1:90+(i-7)*9; const low=y+27+i*1.6; b('ribs',`M153 ${y} Q${outer} ${y-10} ${outer-6} ${y+7} Q${outer-8} ${low} 151 ${low+5} L152 ${low-2} Q${outer+1} ${low-6} ${outer+2} ${y+10} Q${outer+3} ${y-3} 153 ${y+5}Z M167 ${y} Q${320-outer} ${y-10} ${326-outer} ${y+7} Q${328-outer} ${low} 169 ${low+5} L168 ${low-2} Q${319-outer} ${low-6} ${318-outer} ${y+10} Q${317-outer} ${y-3} 167 ${y+5}Z`);}
+    b('ribs','M154 161 Q160 157 166 161 L166 231 L160 244 L154 231Z');
+    b('pelvis','M103 294 Q116 281 143 299 L160 314 L177 299 Q204 281 217 294 Q224 312 214 335 L193 358 Q185 363 173 352 L160 343 L147 352 Q135 363 127 358 L106 335 Q96 312 103 294Z');
+    shape('pelvis','M121 320 Q135 312 145 329 Q151 342 140 347 Q127 348 121 320Z M199 320 Q185 312 175 329 Q169 342 180 347 Q193 348 199 320Z','#b8a891','#a58f74',2);
+    // Long bones, rounded ends and tapered shafts.
+    function long(id,x1,y1,x2,y2,w){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;const pt=(t,k)=>`${(x1+dx*t+nx*k).toFixed(1)} ${(y1+dy*t+ny*k).toFixed(1)}`;b(id,`M${pt(0,w)} Q${pt(-.05,0)} ${pt(0,-w)} Q${pt(.14,-w*1.1)} ${pt(.23,-w*.48)} L${pt(.78,-w*.43)} Q${pt(.88,-w*1.1)} ${pt(1,-w)} Q${pt(1.06,0)} ${pt(1,w)} Q${pt(.89,w*1.1)} ${pt(.78,w*.43)} L${pt(.23,w*.48)} Q${pt(.13,w*1.1)} ${pt(0,w)}Z`);}
+    for(const side of [-1,1]){const x=(v)=>160+side*v;long('humerus',x(75),165,x(94),254,10);long('radiusUlna',x(88),260,x(112),319,5.3);long('radiusUlna',x(100),260,x(122),319,5.3);long('femur',x(32),348,x(39),471,13);long('tibiaFibula',x(34),485,x(37),599,9);long('tibiaFibula',x(47),484,x(47),598,5);b('patella',`M${x(39)} 465 q${side*12} 0 ${side*11} 13 q${-side*2} 13 ${-side*11} 13 q${-side*12} -2 ${-side*11} -13 q0 -12 ${side*11} -13Z`);
+      for(let i=0;i<5;i++){let k=104+i*5;long('handBones',x(k),321,x(k+3),341,2.7);long('handBones',x(k+3),343,x(k+5),359+(i===2?6:0),2.3);}
+      for(let i=0;i<5;i++){let k=25+i*8;long('footBones',x(39),603,x(k),628,4);long('footBones',x(k),629,x(k+side*2),640-i,3);}
+    }
+  }
   function renderModel(mode){
-    const section = SECTIONS[mode];
-    state.renderShapes = [];
-
-    if(section.shell){
-      const shellShapes = [];
-      section.shell.forEach((p, index) => {
-        const screen = project(p.x,p.y,p.z,p.rx,p.ry);
-        shellShapes.push({screen,color:p.color,angle:p.angle||0,index});
-      });
-      shellShapes.sort((a,b)=>a.screen.depth-b.screen.depth);
-      shellShapes.forEach(s => {
-        ctx.save();
-        ctx.globalAlpha = .72;
-        ctx.translate(s.screen.x,s.screen.y);
-        ctx.rotate(s.angle + state.yaw * 0.08);
-        ctx.beginPath();
-        ctx.ellipse(0,0,s.screen.rx,s.screen.ry,0,0,Math.PI*2);
-        const g = ctx.createRadialGradient(-s.screen.rx*.3,-s.screen.ry*.3,s.screen.rx*.15,0,0,s.screen.rx*1.1);
-        g.addColorStop(0, 'rgba(255,255,255,.45)');
-        g.addColorStop(1, s.color);
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.restore();
-      });
-    }
-
-    if(section.base){
-      section.base.forEach(p => {
-        const screen = project(p.x,p.y,p.z,p.rx,p.ry);
-        ctx.save();
-        ctx.globalAlpha = .85;
-        ctx.translate(screen.x,screen.y);
-        ctx.beginPath();
-        ctx.ellipse(0,0,screen.rx,screen.ry,0,0,Math.PI*2);
-        const g = ctx.createRadialGradient(-screen.rx*.35,-screen.ry*.45,screen.rx*.2,0,0,screen.rx*1.2);
-        g.addColorStop(0, tint(p.color,.22));
-        g.addColorStop(.55, p.color);
-        g.addColorStop(1, tint(p.color,-.16));
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.restore();
-      });
-    }
-
-    const shapes = [];
-    for(const [id,item] of Object.entries(section.items)){
-      item.parts.forEach(part => {
-        const screen = project(part.x,part.y,part.z,part.rx,part.ry);
-        shapes.push({id,item,screen,color:part.color,angle:part.angle||0,depth:screen.depth});
-      });
-    }
-    shapes.sort((a,b)=>a.depth-b.depth);
-    shapes.forEach(shape => {
-      const emphasis = state.selectedId === shape.id ? (state.highlightType === 'wrong' ? 2 : 1) : 0;
-      drawEllipseShape(shape, emphasis);
-    });
-
-    if(mode === 'bones') drawBoneConnectors();
-    if(mode === 'hands') drawFingerCreases();
-    if(mode === 'body') drawBodyConnectors();
-  }
-
-  function drawBodyConnectors(){
-    ctx.save();
-    ctx.strokeStyle = 'rgba(90,123,145,.18)';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    const p = [
-      project(0,-193,0,1,1), project(0,60,0,1,1), project(-96,-112,0,1,1), project(96,-112,0,1,1),
-      project(-34,196,0,1,1), project(34,196,0,1,1)
-    ];
-    ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y); ctx.lineTo(p[1].x,p[1].y); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y); ctx.lineTo(p[2].x,p[2].y); ctx.moveTo(p[0].x,p[0].y); ctx.lineTo(p[3].x,p[3].y); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(p[1].x,p[1].y); ctx.lineTo(p[4].x,p[4].y); ctx.moveTo(p[1].x,p[1].y); ctx.lineTo(p[5].x,p[5].y); ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawFingerCreases(){
-    ctx.save();
-    ctx.strokeStyle = 'rgba(165,116,92,.18)';
-    ctx.lineWidth = 1.6;
-    const marks = [[0,32,58,18],[0,60,60,16],[0,90,56,14]];
-    marks.forEach(([x,y,rx,ry])=>{
-      const p = project(x,y,48,rx,ry);
-      ctx.beginPath();
-      ctx.ellipse(p.x,p.y,p.rx,p.ry,0,0,Math.PI);
-      ctx.stroke();
-    });
-    ctx.restore();
-  }
-
-  function drawBoneConnectors(){
-    ctx.save();
-    ctx.strokeStyle = 'rgba(177,167,138,.55)';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    const a = project(0,-196,0,1,1), b = project(0,55,0,1,1), c = project(-100,-95,0,1,1), d = project(100,-95,0,1,1), e = project(-34,173,0,1,1), f = project(34,173,0,1,1);
-    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.moveTo(a.x,a.y); ctx.lineTo(d.x,d.y); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(e.x,e.y); ctx.moveTo(b.x,b.y); ctx.lineTo(f.x,f.y); ctx.stroke();
-    ctx.restore();
+    state.renderShapes=[];
+    const r=PLATE_BOUNDS[mode][state.region]||PLATE_BOUNDS[mode].all;
+    const cfg=SECTIONS[mode].regions[state.region]||SECTIONS[mode].regions.all;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const base=Math.min((w-30)/r[2],(h-28)/r[3]);
+    const s=base*state.zoom/(cfg.zoom||1);
+    const fx=Math.max(.38,Math.abs(Math.cos(state.yaw)))* (Math.cos(state.yaw)<0?-1:1);
+    plateTransform={s,fx,x:w/2-(r[0]+r[2]/2)*s*fx,y:h/2-(r[1]+r[3]/2)*s};
+    if(mode==='body')bodyPlate();else if(mode==='organs')organPlate();else if(mode==='hands')handPlate();else bonePlate();
   }
 
   function render(){
@@ -644,7 +638,7 @@
   function currentPracticeCategoryForView(){
     if(state.mode !== 'practice') return state.mode;
     if(state.currentQuestionId){
-      const cat = categoryOfId(state.currentQuestionId);
+      const cat = state.currentQuestionCategory;
       return cat || 'body';
     }
     if(state.practiceTopic !== 'all') return state.practiceTopic;
@@ -656,21 +650,17 @@
     return null;
   }
 
-  function pickAt(clientX, clientY){
-    const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left, y = clientY - rect.top;
-    let chosen = null;
-    for(let i=state.renderShapes.length-1;i>=0;i--){
-      const s = state.renderShapes[i];
-      const dx = x - s.x, dy = y - s.y;
-      if((dx*dx)/(s.rx*s.rx) + (dy*dy)/(s.ry*s.ry) <= 1){ chosen = s.id; break; }
-    }
-    if(chosen) onPartChosen(chosen);
+  function pickAt(clientX,clientY){
+    if(!plateTransform)return;
+    const r=canvas.getBoundingClientRect(), t=plateTransform;
+    const y=(clientY-r.top-t.y)/t.s;
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);let chosen=null;
+    for(let i=state.renderShapes.length-1;i>=0;i--){const q=state.renderShapes[i];const x=(clientX-r.left-t.x-q.offset)/(t.s*t.fx);if(ctx.isPointInPath(q.path,x,y)){chosen=q.id;break;}}
+    ctx.restore();if(chosen)onPartChosen(chosen);
   }
-
   function setMode(mode){
     window.clearTimeout(state.questionDelayHandle);
-    state.mode = mode;
+    state.mode = mode; document.body.classList.toggle("practice-mode",mode==="practice");
     state.selectedId = null;
     state.highlightType = 'selected';
     state.practiceLocked = false;
@@ -687,7 +677,7 @@
   function updateSectionUI(){
     const renderMode = state.mode === 'practice' ? currentPracticeCategoryForView() : state.mode;
     const section = SECTIONS[renderMode];
-    $('stageTitle').textContent = `${section.title} • Vista 3D interactiva`;
+    $('stageTitle').textContent = `${section.title} • Lámina interactiva`;
     $('stageHelper').textContent = state.mode === 'practice' ? 'Toca la respuesta correcta. La siguiente pregunta avanza sola.' : section.helper;
     $('legendBadge').textContent = state.mode === 'practice'
       ? 'Escucha la pregunta, toca la parte correcta y espera la siguiente.'
@@ -759,7 +749,7 @@
     if(state.mode !== 'practice') return revealPart(id);
     if(state.practiceLocked || !state.currentQuestionId) return;
     const expected = state.currentQuestionId;
-    const item = SECTIONS[categoryOfId(expected)].items[expected];
+    const item = SECTIONS[state.currentQuestionCategory].items[expected];
     if(id === expected){
       state.practiceLocked = true;
       state.selectedId = id;
@@ -771,7 +761,7 @@
       updateStars();
       render();
       speak(`¡Muy bien! ${phraseFor(item)}`, { onend: () => {
-        state.questionDelayHandle = window.setTimeout(nextPracticeQuestion, 900);
+        if(state.mode==='practice' && state.practiceLocked && state.currentQuestionId===expected) state.questionDelayHandle = window.setTimeout(()=>{if(state.mode==='practice' && state.practiceLocked)nextPracticeQuestion();}, 900);
       }});
     } else {
       state.selectedId = id;
@@ -839,7 +829,7 @@
   }
 
   function startPractice(){
-    state.practiceDeck = practicePool();
+    window.clearTimeout(state.questionDelayHandle); state.practiceDeck = practicePool();
     state.practiceIndex = 0;
     state.practiceScore = 0;
     state.selectedId = null;
@@ -862,7 +852,7 @@
       return;
     }
     const next = state.practiceDeck[state.practiceIndex];
-    state.currentQuestionId = next.id;
+    state.currentQuestionId = next.id; state.currentQuestionCategory=next.cat;
     const cat = next.cat;
     $('stageTitle').textContent = `Práctica • ${PRACTICE_LABELS[cat]}`;
     $('stageHelper').textContent = 'Toca la respuesta correcta. La siguiente pregunta avanza sola.';
@@ -871,15 +861,16 @@
     applyRegionView(SECTIONS[cat].regions[state.region] || SECTIONS[cat].regions.all);
     buildRegionButtons(SECTIONS[cat]);
     $('eyebrow').textContent = `Práctica • ${state.practiceIndex + 1} de ${state.practiceDeck.length}`;
-    $('partName').textContent = `¿Dónde está ${article(item.name)}?`;
+    $('partName').textContent = questionText(item.name);
     $('partDesc').textContent = `Tema: ${state.practiceTopic === 'all' ? PRACTICE_LABELS[cat] : PRACTICE_LABELS[state.practiceTopic]}. Toca la respuesta correcta.`;
     updateProgress();
     render();
     const prefix = isFirst ? 'Comencemos. ' : '';
-    speak(`${prefix}¿Dónde está ${article(item.name)}?`, {});
+    speak(prefix+questionText(item.name), {});
     state.practiceIndex += 1;
   }
 
+  function questionText(name){const a=article(name);return `¿Dónde ${/^(los|las) /.test(a)||a.includes(' y ')?'están':'está'} ${a}?`;}
   function article(name){
     const lower = name.toLowerCase();
     const map = {
@@ -944,6 +935,7 @@
       if(typeof opts.onend === 'function') opts.onend();
       return;
     }
+    if(state.currentUtterance){state.currentUtterance.onend=null;state.currentUtterance.onerror=null;}
     speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     state.currentUtterance = utter;
@@ -953,8 +945,9 @@
     utter.rate = 0.94;
     utter.pitch = 1.02;
     utter.volume = 1;
-    utter.onend = () => { if(typeof opts.onend === 'function') opts.onend(); };
-    utter.onerror = () => { if(typeof opts.onend === 'function') opts.onend(); };
+    let finished=false; const finish=()=>{if(finished||state.currentUtterance!==utter)return;finished=true;if(typeof opts.onend==='function')opts.onend();};
+    utter.onend=finish;utter.onerror=finish;
+    if(opts.onend)setTimeout(finish, Math.max(6000,text.length*110));
     speechSynthesis.speak(utter);
   }
 
@@ -979,11 +972,12 @@
       if(state.muted && 'speechSynthesis' in window) speechSynthesis.cancel();
       else speak('Voz activada.');
     });
-    $('repeatBtn').addEventListener('click', () => speak(state.lastSpeech || 'Toca una parte del cuerpo para escucharla.'));
+    $('repeatBtn').addEventListener('click', () => !state.practiceLocked && speak(state.lastSpeech || 'Toca una parte del cuerpo para escucharla.'));
     $('hintBtn').addEventListener('click', () => {
+      if(state.mode === 'practice' && state.practiceLocked)return;
       if(state.mode === 'practice' && state.currentQuestionId){
         const id = state.currentQuestionId;
-        const cat = categoryOfId(id);
+        const cat = state.currentQuestionCategory;
         const item = SECTIONS[cat].items[id];
         const cfg = SECTIONS[cat].regions[item.region] || SECTIONS[cat].regions.all;
         state.region = item.region in SECTIONS[cat].regions ? item.region : 'all';
@@ -1003,7 +997,7 @@
       document.querySelectorAll('[data-topic]').forEach(x => x.classList.toggle('on', x === btn));
       state.practiceTopic = btn.dataset.topic;
       if(state.mode === 'practice'){
-        $('stageTitle').textContent = 'Práctica • Vista 3D interactiva';
+        $('stageTitle').textContent = 'Práctica • Lámina interactiva';
         $('legendBadge').textContent = 'Escucha la pregunta, toca la parte correcta y espera la siguiente.';
         startPractice();
       }
@@ -1028,7 +1022,7 @@
         state.moved = false;
       } else if(state.pointerMap.size === 2) {
         const pts = [...state.pointerMap.values()];
-        state.pinchDistance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        state.pinchDistance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y); state.moved=true;
       }
       e.preventDefault();
     }, { passive:false });
@@ -1065,7 +1059,7 @@
       const point = state.pointerMap.get(e.pointerId);
       state.pointerMap.delete(e.pointerId);
       if(state.pointerMap.size < 2) state.pinchDistance = 0;
-      if(hadOne && !state.moved && point) pickAt(point.x, point.y);
+      if(e.type==='pointerup' && hadOne && !state.moved && point) pickAt(point.x, point.y);
       state.pointerStart = null;
       e.preventDefault();
     }
